@@ -15,7 +15,7 @@
  --unpolar:#d9b45a;--polar:#59c3a3;--sauer:#e8735c;--basisch:#7f9be8;--stopp:#ff5a4f;--start:#ffd75e;
  --serif:'Young Serif',Georgia,serif;--sans:'Atkinson Hyperlegible',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body,button,input,select,textarea,label{touch-action:manipulation}
+*,*::before,*::after{touch-action:manipulation}
 html{background:#0e2a1c;scroll-padding-top:16px}
 body{margin:0;color:var(--text);font:17px/1.55 var(--sans);overflow-x:clip;background:transparent}
 p,li{hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}h1,h2,h3{text-wrap:balance}
@@ -132,7 +132,10 @@ section.band{padding:48px 0}
 footer{padding:32px 0 48px;color:var(--leise);font-size:14px;text-align:center}
 @media(max-width:860px){.schritte{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
- body{font-size:16px}.wrap{width:min(100% - 24px,1080px)}
+ body{font-size:clamp(15px,4.1vw,17px)}.wrap{width:min(100% - 24px,1080px)}
+ p,li,q,.sub,.unter,.info,.hinweis,.tcap,.urteil,.rueck,.loes{text-wrap:wrap}.tkopf h3{flex:1 1 100%}
+ .sub{max-width:none}.schritte p,.hinweis,.stein .loes,.ergebnis .info{font-size:clamp(14.5px,3.9vw,16px)}
+ .stein{padding:16px}.stein q{font-size:clamp(17px,4.6vw,19px)}
  header{padding:24px 0 8px}
  .sonne{width:100%;min-width:0}
  .ablese{grid-template-columns:1fr;justify-items:center;text-align:center}
@@ -480,4 +483,6 @@ $('steine').onclick=ev=>{const b=ev.target.closest('.knopf[aria-controls]');if(!
 legende();anzeigen();uebersetze();klemme();document.fonts.ready.then(tgroesse);new ResizeObserver(groesse).observe(cv);document.fonts.ready.then(groesse);
 }
 </script>
+<script>/* iOS: Doppeltipp-Zoom sicher abfangen (auch in Apps); der zweite Tipp wirkt trotzdem */
+{let t0=0;document.addEventListener('touchend',e=>{if(e.touches.length)return;const n=performance.now(),el=e.target;if(n-t0<380&&!el.closest('input,textarea,select,canvas')){e.preventDefault();el.click&&el.click()}t0=n},{passive:false})}</script>
 </body></html>

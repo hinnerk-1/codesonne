@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Codesonne</title>
+<meta name="claude:search" content="Interaktive Codesonne für den Biologieunterricht: mRNA-Codons von innen nach außen ablesen und die Aminosäure finden. Mit Übersetzer für mRNA und DNA-Stränge, Mutationen zum Ausprobieren, Übungen mit Rückmeldung und typischen Stolpersteinen. Grünes, beinahe fotorealistisches Licht wie durch Laub.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig und klar wie ein gutes Biologiebuch; die Codesonne steht im Mittelpunkt.
+   IDEA: Licht fällt durch Laub auf eine gläserne Scheibe – die Codesonne als Objekt, das man in die Hand nehmen könnte.
+   PICTURE: die Sonne selbst, bildschirmfüllend in der Mitte; nur der Leseweg leuchtet.
+   COLOUR/TYPE: Waldgrün, Moos, Blattlicht; Basen in vier Naturtönen; Young Serif + Atkinson Hyperlegible + IBM Plex Mono.
+   LAYOUT: eine Mittelachse, 8-px-Raster, Steuerung immer unter der Sonne, Inhalte in deckenden Flächen. */
+:root{--wald:#0b1f15;--tief:#071510;--moos:#1d3b29;--blatt:#8fd16a;--licht:#e9f7c8;--text:#eef6ea;--leise:#b9cdb5;--linie:rgba(233,247,200,.16);
+ --a:#e8a23c;--u:#7fbf4f;--g:#3fa7a0;--c:#c9785a;
+ --unpolar:#d9b45a;--polar:#59c3a3;--sauer:#e8735c;--basisch:#7f9be8;--stopp:#ff5a4f;--start:#ffd75e;
+ --serif:'Young Serif',Georgia,serif;--sans:'Atkinson Hyperlegible',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body,button,input,select,textarea,label{touch-action:manipulation}
+html{background:#0e2a1c;scroll-padding-top:16px}
+body{margin:0;color:var(--text);font:17px/1.55 var(--sans);overflow-x:clip;background:transparent}
+p,li{hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}h1,h2,h3{text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--start);outline-offset:3px;border-radius:6px}
+/* Hintergrund: Licht durch Laub, weich und körnig */
+.licht{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(42vmax 34vmax at 16% 8%,rgba(205,245,150,.34),transparent 70%),
+ radial-gradient(34vmax 28vmax at 88% 18%,rgba(160,225,120,.26),transparent 70%),
+ radial-gradient(40vmax 30vmax at 50% 55%,rgba(70,140,80,.28),transparent 72%),
+ radial-gradient(50vmax 40vmax at 50% 108%,rgba(20,60,36,.6),transparent 70%),
+ linear-gradient(180deg,#24553a 0%,#173d29 40%,#0e2a1c 75%,#0a2016 100%)}
+.licht::before{content:"";position:absolute;inset:-10%;background:
+ radial-gradient(4vmax 4vmax at 12% 30%,rgba(235,255,195,.22),transparent 70%),radial-gradient(6vmax 6vmax at 72% 9%,rgba(235,255,195,.26),transparent 70%),
+ radial-gradient(3vmax 3vmax at 90% 46%,rgba(235,255,195,.2),transparent 70%),radial-gradient(5vmax 5vmax at 30% 70%,rgba(235,255,195,.12),transparent 70%),
+ radial-gradient(7vmax 7vmax at 60% 88%,rgba(235,255,195,.1),transparent 70%),radial-gradient(2.5vmax 2.5vmax at 44% 18%,rgba(255,255,220,.3),transparent 70%),radial-gradient(3.5vmax 3.5vmax at 6% 62%,rgba(235,255,195,.16),transparent 70%);filter:blur(6px);animation:wiegen 14s ease-in-out infinite alternate}
+.licht::after{content:"";position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes wiegen{to{transform:translate(1.5vmax,1vmax)}}
+.wrap{width:min(1080px,100% - 32px);margin:0 auto}
+/* Kopf */
+header{padding:32px 0 16px;text-align:center}
+.kick{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blatt);margin:0 0 8px}
+h1{font:400 clamp(32px,5vw,52px)/1.05 var(--serif);margin:0 0 8px;color:var(--licht)}
+.unter{margin:0 auto;max-width:36em;color:var(--leise)}
+h2{font:400 clamp(26px,3.4vw,36px)/1.1 var(--serif);margin:0 0 8px;color:var(--licht)}
+h3{font:400 20px/1.25 var(--serif);margin:0 0 8px;color:var(--licht)}
+.sub{color:var(--leise);max-width:44em;margin:0 0 24px}
+/* Bühne der Sonne */
+.buehne{display:grid;justify-items:center;gap:16px;padding:8px 0 32px}
+.sonne{position:relative;width:min(100%,calc(100svh - 200px),880px);aspect-ratio:1;min-width:280px}
+.sonne canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
+.steuer{width:min(100%,880px);display:grid;gap:16px}
+.zeile{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.knopf,.wahl select{min-height:44px;border-radius:12px;border:1px solid var(--linie);background:rgba(20,48,32,.86);padding:0 16px;font-weight:700;font-size:15px;cursor:pointer}
+.knopf[aria-pressed=true]{background:var(--licht);color:var(--wald);border-color:var(--licht)}
+.knopf.haupt{background:var(--blatt);color:var(--wald);border-color:var(--blatt)}
+.wahl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--leise)}
+.wahl select{appearance:none;-webkit-appearance:none;padding-right:40px;background:rgba(20,48,32,.86) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23e9f7c8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--text)}
+/* Ablesefeld */
+.ablese{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px;border-radius:16px;background:rgba(10,30,20,.9);border:1px solid var(--linie)}
+.codon{display:flex;gap:8px;align-items:center}
+.base{width:48px;height:56px;border-radius:12px;display:grid;place-items:center;font:600 26px var(--mono);border:1px dashed rgba(233,247,200,.3);color:var(--leise)}
+.base.voll{border-style:solid;color:#10170f}
+.pfeil{font:600 20px var(--mono);color:var(--leise)}
+.ergebnis{min-height:56px}
+.ergebnis .as{font:400 24px/1.2 var(--serif);color:var(--licht)}
+.ergebnis .info{font-size:15px;color:var(--leise)}
+.ergebnis .tag{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--mono);letter-spacing:.04em;padding:2px 8px;border-radius:999px;margin-right:8px;background:rgba(233,247,200,.08)}
+.ergebnis .tag i{width:8px;height:8px;border-radius:50%;background:var(--k)}
+.legende{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:14px;color:var(--leise)}
+.legende span{display:inline-flex;align-items:center;gap:8px}.legende i{width:12px;height:12px;border-radius:4px;background:var(--k)}
+/* Abschnitte */
+section.band{padding:48px 0}
+.flaeche{background:rgba(10,30,20,.92);border:1px solid var(--linie);border-radius:20px;padding:24px}
+.schritte{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;counter-reset:s}
+.schritte li{counter-increment:s;display:grid;gap:8px;align-content:start}
+.schritte li::before{content:counter(s);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:400 18px var(--serif);background:var(--blatt);color:var(--wald)}
+.schritte b{color:var(--licht)}.schritte p{margin:0;font-size:15px;color:var(--leise)}
+/* Übersetzer */
+.ue{display:grid;gap:16px}
+.ue textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--linie);background:rgba(5,18,12,.9);padding:12px 16px;font:500 17px/1.5 var(--mono);letter-spacing:.06em;resize:vertical;text-transform:uppercase}
+.ketten{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:grid;justify-items:center;gap:2px;min-width:64px;padding:8px;border-radius:12px;border:1px solid var(--linie);background:rgba(20,48,32,.7);cursor:pointer}
+.chip .c{font:600 15px var(--mono);letter-spacing:.08em}.chip .a{font-size:13px;color:var(--leise)}
+.chip.start{box-shadow:0 0 0 2px var(--start),0 0 16px rgba(255,215,94,.4)}.chip.stopp{box-shadow:0 0 0 2px var(--stopp),0 0 16px rgba(255,90,79,.35)}
+.chip[aria-pressed=true]{background:var(--licht);color:var(--wald)}.chip[aria-pressed=true] .a{color:var(--wald)}
+.chip.rest{opacity:.45;cursor:default}
+.hinweis{font-size:15px;color:var(--leise);margin:0}
+.peptid{font:600 16px/1.6 var(--mono);word-break:break-word;color:var(--licht)}
+.mut{display:grid;gap:12px;padding:16px;border-radius:16px;border:1px solid var(--linie);background:rgba(5,18,12,.7)}
+.mut .pos{display:flex;gap:16px;flex-wrap:wrap}
+.mut .pos div{display:grid;gap:8px;justify-items:center}
+.mut .pos small{font-size:13px;color:var(--leise)}
+.mut .pos .reihe{display:flex;gap:4px}
+.mini{width:40px;height:40px;border-radius:10px;border:1px solid var(--linie);background:rgba(20,48,32,.86);font:600 16px var(--mono);cursor:pointer}
+.mini[aria-pressed=true]{background:var(--licht);color:var(--wald)}
+.urteil{font-size:16px}.urteil b{color:var(--start)}
+/* Übung */
+.uebung{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.aufgabe{font:400 22px/1.3 var(--serif);color:var(--licht)}
+.punkte{font:600 14px var(--mono);color:var(--leise)}
+.rueck{min-height:24px;font-size:16px}.rueck.ok{color:var(--blatt)}.rueck.nein{color:#ffb0a8}
+/* Stolpersteine */
+.steine{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.stein{display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:20px;background:rgba(10,30,20,.92);border:1px solid var(--linie)}
+.stein q{font:400 19px/1.35 var(--serif);color:var(--licht);quotes:"„" "“"}
+.stein .knopf{align-self:flex-start}
+.stein .loes{border-top:1px solid var(--linie);padding-top:12px;font-size:15.5px;color:var(--leise)}
+.stein .loes b{color:var(--start)}
+.bild{display:block;width:100%;height:auto;border-radius:12px;background:rgba(233,247,200,.05);margin-bottom:8px}
+.bild text{font:600 12px 'IBM Plex Mono',monospace;fill:#eef6ea;text-anchor:middle}.bild .s{font:400 11.5px 'Atkinson Hyperlegible',sans-serif;fill:#b9cdb5}
+footer{padding:32px 0 48px;color:var(--leise);font-size:14px;text-align:center}
+@media(max-width:860px){.schritte{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ body{font-size:16px}.wrap{width:min(100% - 24px,1080px)}
+ header{padding:24px 0 8px}
+ .sonne{width:100%;min-width:0}
+ .ablese{grid-template-columns:1fr;justify-items:center;text-align:center}
+ .base{width:44px;height:52px;font-size:24px}
+ .schritte{grid-template-columns:1fr}
+ .uebung{grid-template-columns:1fr}
+ .flaeche{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.licht::before{animation:none}}
+</style></head><body>
+<div class="licht" aria-hidden="true"></div>
+
+<header class="wrap">
+ <p class="kick">Biologie · Proteinbiosynthese</p>
+ <h1>Die Codesonne</h1>
+ <p class="unter">Lies ein mRNA-Codon von innen nach außen – und finde die Aminosäure, die es bedeutet.</p>
+</header>
+
+<main>
+<section class="wrap buehne" aria-label="Codesonne">
+ <div class="sonne"><canvas id="sonne" role="img" aria-label="Codesonne. Tippe innen die erste Base an, dann die zweite und dritte. Außen steht die Aminosäure."></canvas></div>
+ <div class="steuer">
+  <div class="ablese" aria-live="polite">
+   <div class="codon"><span class="base" id="b0">?</span><span class="base" id="b1">?</span><span class="base" id="b2">?</span><span class="pfeil" aria-hidden="true">→</span></div>
+   <div class="ergebnis" id="erg"><div class="as">Tippe innen eine Base an</div><div class="info">Erste Base innen, zweite im mittleren Ring, dritte im äußeren Basenring.</div></div>
+  </div>
+  <div class="zeile">
+   <label class="wahl">Hervorheben <select id="modus"><option value="eig">Eigenschaften</option><option value="ss">Start &amp; Stopp</option><option value="ess">essenziell</option><option value="aus">nichts</option></select></label>
+   <button class="knopf" id="neu">Zurücksetzen</button>
+  </div>
+  <div class="legende" id="leg"></div>
+ </div>
+</section>
+
+<section class="band wrap" aria-labelledby="h-weg">
+ <h2 id="h-weg">So liest du die Codesonne</h2>
+ <p class="sub">Fünf Schritte vom Gen zum Protein. Die Sonne ist nur für Schritt 4 da – die Schritte davor sind die häufigsten Fehlerquellen.</p>
+ <ol class="schritte flaeche">
+  <li><b>mRNA bilden</b><p>Vom DNA-Matrizenstrang komplementär umschreiben: A→U, T→A, G→C, C→G.</p></li>
+  <li><b>Start suchen</b><p>Lesen beginnt am ersten <b>AUG</b> (Methionin).</p></li>
+  <li><b>Dreiergruppen</b><p>Ab dem Start immer drei Basen zu einem Codon zusammenfassen.</p></li>
+  <li><b>Sonne ablesen</b><p>1. Base innen, 2. Base im mittleren Ring, 3. Base außen – dann die Aminosäure.</p></li>
+  <li><b>Bis zum Stopp</b><p>Bei <b>UAA, UAG</b> oder <b>UGA</b> endet die Kette. Stopp ist keine Aminosäure.</p></li>
+ </ol>
+</section>
+
+<section class="band wrap" aria-labelledby="h-ue">
+ <h2 id="h-ue">Übersetzer</h2>
+ <p class="sub">Gib eine Sequenz ein. Tippe ein Codon an: Es leuchtet in der Sonne, und du kannst eine Mutation ausprobieren.</p>
+ <div class="flaeche ue">
+  <div class="zeile" style="justify-content:flex-start" role="group" aria-label="Was gibst du ein?">
+   <button class="knopf" data-typ="mrna" aria-pressed="true">mRNA</button>
+   <button class="knopf" data-typ="mat" aria-pressed="false">DNA-Matrizenstrang</button>
+   <button class="knopf" data-typ="cod" aria-pressed="false">DNA-codogener Strang</button>
+  </div>
+  <textarea id="seq" spellcheck="false" aria-label="Sequenz">GCAUGGCUUUCGAAUGGAAAUAGCC</textarea>
+  <p class="hinweis" id="umschrift"></p>
+  <div class="zeile" style="justify-content:flex-start">
+   <label class="wahl">Leseraster <select id="raster"><option value="auto">ab erstem AUG</option><option value="0">ab Base 1</option><option value="1">ab Base 2</option><option value="2">ab Base 3</option></select></label>
+  </div>
+  <div class="ketten" id="ketten"></div>
+  <p class="peptid" id="peptid"></p>
+  <div class="mut" id="mut" hidden></div>
+ </div>
+</section>
+
+<section class="band wrap" aria-labelledby="h-ueb">
+ <h2 id="h-ueb">Üben</h2>
+ <p class="sub">Antworte direkt in der Sonne oben: Tippe auf den passenden Teil.</p>
+ <div class="flaeche uebung">
+  <div><div class="aufgabe" id="aufgabe">Wähle eine Übung.</div><div class="rueck" id="rueck" aria-live="polite"></div></div>
+  <div class="zeile" style="justify-content:flex-end"><button class="knopf" data-ueb="as">Codon → Aminosäure</button><button class="knopf" data-ueb="co">Aminosäure → Codon</button><span class="punkte" id="punkte">0 / 0</span></div>
+ </div>
+</section>
+
+<section class="band wrap" aria-labelledby="h-st">
+ <h2 id="h-st">Stolpersteine: Stimmt das?</h2>
+ <p class="sub">Diese Sätze hört man oft – sie stimmen aber nicht oder nur halb. Erst selbst entscheiden, dann aufdecken.</p>
+ <div class="steine" id="steine"></div>
+</section>
+</main>
+<footer class="wrap">Standard-Code der mRNA (nach NCBI-Tabelle 1). Essenziell = für Erwachsene über die Nahrung nötig.</footer>
+
+<script>
+{
+/* ---------- Daten: Standard-Code ---------- */
+const B=['U','C','A','G'];
+const CODE='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+const as=c=>CODE[B.indexOf(c[0])*16+B.indexOf(c[1])*4+B.indexOf(c[2])];
+const AS={A:['Ala','Alanin','unpolar'],R:['Arg','Arginin','basisch'],N:['Asn','Asparagin','polar'],D:['Asp','Asparaginsäure','sauer'],C:['Cys','Cystein','polar'],Q:['Gln','Glutamin','polar'],E:['Glu','Glutaminsäure','sauer'],G:['Gly','Glycin','unpolar'],H:['His','Histidin','basisch'],I:['Ile','Isoleucin','unpolar'],L:['Leu','Leucin','unpolar'],K:['Lys','Lysin','basisch'],M:['Met','Methionin','unpolar'],F:['Phe','Phenylalanin','unpolar'],P:['Pro','Prolin','unpolar'],S:['Ser','Serin','polar'],T:['Thr','Threonin','polar'],W:['Trp','Tryptophan','unpolar'],Y:['Tyr','Tyrosin','polar'],V:['Val','Valin','unpolar'],'*':['Stopp','Stoppcodon','stopp']};
+const ESS='HILKMFTWV';
+const NOTIZ={M:'Startet jede Proteinkette (Startcodon AUG).',E:'Als Glutamat sorgt sie für den Geschmack „umami“.',F:'Darum steht auf Süßstoff-Packungen „enthält eine Phenylalaninquelle“.',W:'Daraus bildet der Körper den Botenstoff Serotonin.',K:'Steckt reichlich in Hülsenfrüchten.',C:'Kann Brücken in Proteinen bilden – zum Beispiel in Haaren.','*':'Hier endet die Kette. Ein Stoppcodon steht für keine Aminosäure.'};
+const KL={unpolar:'unpolar',polar:'polar',sauer:'sauer',basisch:'basisch',stopp:'Stopp'};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+const FARBE={A:css('a'),U:css('u'),G:css('g'),C:css('c')};
+const synonyme=a=>{const o=[];for(const x of B)for(const y of B)for(const z of B)if(as(x+y+z)===a)o.push(x+y+z);return o};
+
+/* ---------- Zustand ---------- */
+let pfad=[],asWahl=null,leuchte=[],modus='eig',ueb=null,richtig=0,gesamt=0;
+const cv=document.getElementById('sonne'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Geometrie ---------- */
+const RING=[0,.15,.33,.5,.66,.995];/* Mitte, 1., 2., 3. Base, Aminosäure */
+const ang=(i,n)=>[i/n*Math.PI*2-Math.PI/2,(i+1)/n*Math.PI*2-Math.PI/2];
+function laeufe(){const L=[];let s=0;for(let i=1;i<=64;i++){const a=i<64?CODE[i]:null;if(i===64||a!==CODE[s]){L.push([s,i,CODE[s]]);s=i}}return L}
+const LAUF=laeufe();
+const codonAt=i=>B[i>>4]+B[(i>>2)&3]+B[i&3];
+const klasseVon=a=>AS[a][2];
+function asFarbe(a){const k=klasseVon(a);if(modus==='aus')return'#3c6a4a';if(modus==='ss')return a==='M'?css('start'):a==='*'?css('stopp'):'#3c6a4a';if(modus==='ess')return ESS.includes(a)?'#d9b45a':'#3c6a4a';return css(k)}
+
+/* ---------- Zeichnen ---------- */
+let W=0,R=0,cx=0,t0=performance.now();
+function groesse(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;cv.width=Math.round(W*d);cv.height=Math.round(W*d);ctx.setTransform(d,0,0,d,0,0);cx=W/2;R=W/2*.96;male()}
+function sektor(r0,r1,a0,a1){ctx.beginPath();ctx.arc(cx,cx,r1*R,a0,a1);ctx.arc(cx,cx,r0*R,a1,a0,true);ctx.closePath()}
+function glas(r0,r1,a0,a1,farbe,an){/* fast fotorealistisch: Grundton, Tiefe nach außen, Lichtkante innen, feine Fuge */
+ sektor(r0,r1,a0,a1);const g=ctx.createRadialGradient(cx-R*.25,cx-R*.3,R*.05,cx,cx,R*1.05);g.addColorStop(0,mischen(farbe,'#ffffff',.28));g.addColorStop(.55,farbe);g.addColorStop(1,mischen(farbe,'#06140c',.45));
+ ctx.fillStyle=g;ctx.globalAlpha=an?1:.92;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='rgba(6,20,12,.55)';ctx.lineWidth=1;ctx.stroke()}
+function mischen(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),C=h(b);return'#'+A.map((v,i)=>Math.round(v+(C[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function text(s,r,a,gr,farbe,dreh){const x=cx+Math.cos(a)*r*R,y=cx+Math.sin(a)*r*R;ctx.save();ctx.translate(x,y);let w=dreh?a:a+Math.PI/2;if(dreh&&Math.cos(a)<0)w+=Math.PI;ctx.rotate(w);ctx.fillStyle=farbe;ctx.font=gr;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,0,0);ctx.restore()}
+function male(){if(!W)return;ctx.clearRect(0,0,W,W);const t=(performance.now()-t0)/1000;
+ /* Schatten und Glasscheibe */
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=R*.08;ctx.shadowOffsetY=R*.03;ctx.beginPath();ctx.arc(cx,cx,R,0,7);ctx.fillStyle='#0d2418';ctx.fill();ctx.restore();
+ const fs=Math.max(9,R*.034),fsB=Math.max(10,R*.05);
+ /* Ringe der Basen */
+ for(let ring=1;ring<=3;ring++){const n=4**ring;for(let i=0;i<n;i++){const b=B[i%4],[a0,a1]=ang(i,n),an=istAn(ring,i);glas(RING[ring],RING[ring+1],a0,a1,an?mischen(FARBE[b],'#ffffff',.18):mischen(FARBE[b],'#0b1f15',pfad.length||asWahl?.42:.12),an);
+  text(b,(RING[ring]+RING[ring+1])/2,(a0+a1)/2,`600 ${ring===3?fs:fsB}px "IBM Plex Mono",monospace`,an?'#10170f':'rgba(16,23,15,.88)',false)}}
+ /* Aminosäuren */
+ for(const[s,e,a]of LAUF){const[a0]=ang(s,64),[,a1]=ang(e-1,64),an=asWahl===a||(pfad.length===3&&as(pfad.join(''))===a)||leuchte.some(c=>as(c)===a&&leuchte.length===1),f=asFarbe(a);
+  glas(RING[4],RING[5],a0,a1,an?mischen(f,'#ffffff',.25):mischen(f,'#0b1f15',(pfad.length||asWahl)?.35:.08),an);
+  const mid=(a0+a1)/2,span=(a1-a0)*R*.83;text(AS[a][0],.83,mid,`600 ${Math.min(fs*1.15,span*.55)}px "IBM Plex Mono",monospace`,'rgba(12,20,14,.9)',true)}
+ /* Fasen: helle Lichtkante innen, dunkle Fuge außen */
+ for(let k=1;k<=5;k++){ctx.beginPath();ctx.arc(cx,cx,RING[k]*R-1,0,7);ctx.strokeStyle='rgba(4,14,8,.65)';ctx.lineWidth=Math.max(1.5,R*.006);ctx.stroke();if(k<5){ctx.beginPath();ctx.arc(cx,cx,RING[k]*R+1.5,Math.PI*.95,Math.PI*1.75);ctx.strokeStyle='rgba(255,255,235,.22)';ctx.lineWidth=Math.max(1,R*.004);ctx.stroke()}}
+ ctx.beginPath();ctx.arc(cx,cx,R,0,7);const rand=ctx.createLinearGradient(cx-R,cx-R,cx+R,cx+R);rand.addColorStop(0,'#dfe8b0');rand.addColorStop(.5,'#5d7a45');rand.addColorStop(1,'#2a3d22');ctx.strokeStyle=rand;ctx.lineWidth=Math.max(2,R*.012);ctx.stroke();
+ /* Mitte */
+ const g=ctx.createRadialGradient(cx-R*.04,cx-R*.05,2,cx,cx,RING[1]*R);g.addColorStop(0,'#2f5a3c');g.addColorStop(1,'#10281a');ctx.beginPath();ctx.arc(cx,cx,RING[1]*R,0,7);ctx.fillStyle=g;ctx.fill();
+ ctx.fillStyle='#e9f7c8';ctx.font=`400 ${Math.max(11,R*.042)}px "Young Serif",serif`;ctx.textAlign='center';ctx.textBaseline='middle';if(R<230){ctx.fillText('5′',cx,cx)}else{ctx.fillText('5′',cx,cx-R*.035);ctx.font=`600 ${R*.026}px "IBM Plex Mono",monospace`;ctx.fillStyle='#b9cdb5';ctx.fillText('innen beginnen',cx,cx+R*.04)}
+ /* Glanz: Licht von oben links */
+ const gl=ctx.createLinearGradient(cx-R,cx-R,cx+R*.2,cx+R*.2);gl.addColorStop(0,'rgba(255,255,240,.20)');gl.addColorStop(.45,'rgba(255,255,240,.04)');gl.addColorStop(1,'rgba(255,255,240,0)');ctx.beginPath();ctx.arc(cx,cx,R,0,7);ctx.fillStyle=gl;ctx.fill();
+ ctx.beginPath();ctx.arc(cx,cx,R*.995,Math.PI*1.05,Math.PI*1.55);ctx.strokeStyle='rgba(255,255,240,.35)';ctx.lineWidth=Math.max(1.5,R*.006);ctx.stroke();
+ /* Leseweg leuchtet */
+ if(pfad.length){ctx.save();ctx.globalCompositeOperation='lighter';const p=still?1:.75+.25*Math.sin(t*3);for(let k=0;k<pfad.length;k++){const idx=idxPfad(k),n=4**(k+1),[a0,a1]=ang(idx,n);sektor(RING[k+1],RING[k+2],a0,a1);ctx.shadowColor='#f4ffcf';ctx.shadowBlur=R*.06*p;ctx.strokeStyle=`rgba(244,255,207,${.9*p})`;ctx.lineWidth=Math.max(2,R*.008);ctx.stroke()}ctx.restore()}
+ for(const c of leuchte){ctx.save();ctx.globalCompositeOperation='lighter';const i=B.indexOf(c[0])*16+B.indexOf(c[1])*4+B.indexOf(c[2]),[a0,a1]=ang(i,64);sektor(RING[3],RING[4],a0,a1);ctx.shadowColor='#f4ffcf';ctx.shadowBlur=R*.05;ctx.strokeStyle='rgba(244,255,207,.95)';ctx.lineWidth=Math.max(2,R*.007);ctx.stroke();ctx.restore()}
+}
+function idxPfad(k){let i=0;for(let j=0;j<=k;j++)i=i*4+B.indexOf(pfad[j]);return i}
+function istAn(ring,i){if(pfad.length>=ring&&idxPfad(ring-1)===i)return true;if(ring===3&&leuchte.some(c=>codonIdx(c)===i))return true;if(ring===3&&asWahl&&CODE[i]===asWahl)return true;return false}
+const codonIdx=c=>B.indexOf(c[0])*16+B.indexOf(c[1])*4+B.indexOf(c[2]);
+function schleife(){male();if(!still&&(pfad.length||leuchte.length))requestAnimationFrame(schleife)}
+
+/* ---------- Ablesefeld ---------- */
+function anzeigen(){for(let k=0;k<3;k++){const el=$('b'+k),b=pfad[k];el.textContent=b||'?';el.classList.toggle('voll',!!b);el.style.background=b?FARBE[b]:''}
+ const E=$('erg');let a=null;if(pfad.length===3)a=as(pfad.join(''));else if(asWahl)a=asWahl;
+ if(!a){E.innerHTML=pfad.length?`<div class="as">Weiter: ${['erste','zweite','dritte'][pfad.length]} Base</div><div class="info">${pfad.length===1?'Mittlerer Ring – nur in deinem Viertel.':'Äußerer Basenring – nur in deinem Achtel.'}</div>`:`<div class="as">Tippe innen eine Base an</div><div class="info">Erste Base innen, zweite im mittleren Ring, dritte im äußeren Basenring.</div>`;return}
+ const[k3,n,kl]=AS[a],syn=synonyme(a);
+ E.innerHTML=`<div class="as">${a==='*'?'Stopp':n+' <span style="font:600 16px var(--mono);color:var(--leise)">('+k3+' · '+a+')</span>'}</div><div class="info"><span class="tag" style="--k:var(--${kl})"><i></i>${KL[kl]}</span>${ESS.includes(a)?'<span class="tag" style="--k:#d9b45a"><i></i>essenziell</span>':''}${syn.length>1?syn.length+' Codons: '+syn.join(', '):'nur 1 Codon: '+syn[0]}${NOTIZ[a]?'<br>'+NOTIZ[a]:''}</div>`}
+function legende(){const L=modus==='eig'?[['unpolar','unpolar'],['polar','polar'],['sauer','sauer'],['basisch','basisch'],['stopp','Stopp']]:modus==='ss'?[['start','Start (AUG, Methionin)'],['stopp','Stopp']]:modus==='ess'?[['#d9b45a','essenziell (über die Nahrung)']]:[];
+ $('leg').innerHTML=[['a','A'],['u','U'],['g','G'],['c','C']].map(([k,n])=>`<span style="--k:var(--${k})"><i></i>${n}</span>`).join('')+L.map(([k,n])=>`<span style="--k:${k[0]==='#'?k:'var(--'+k+')'}"><i></i>${n}</span>`).join('')}
+
+/* ---------- Antippen ---------- */
+cv.addEventListener('click',ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left-cx,y=ev.clientY-r.top-cx,d=Math.hypot(x,y)/R;if(d>1)return;let a=Math.atan2(y,x)+Math.PI/2;if(a<0)a+=Math.PI*2;const f=a/(Math.PI*2);
+ let ring=RING.findIndex((v,i)=>i>0&&d<v)-1;if(ring<0)ring=0;leuchte=[];
+ if(ring===0){pfad=[];asWahl=null}
+ else if(ring<=3){const i=Math.floor(f*4**ring);pfad=[];let rest=i;const tmp=[];for(let k=0;k<ring;k++){tmp.unshift(B[rest%4]);rest=Math.floor(rest/4)}pfad=tmp;asWahl=null}
+ else{const i=Math.floor(f*64);asWahl=CODE[i];pfad=[]}
+ if(ueb&&pruefe(ring))return;anzeigen();schleife()});
+$('neu').onclick=()=>{pfad=[];asWahl=null;leuchte=[];anzeigen();male()};
+$('modus').onchange=e=>{modus=e.target.value;legende();male()};
+
+/* ---------- Übersetzer ---------- */
+let typ='mrna',gewaehlt=-1,codons=[];
+const komp={A:'U',T:'A',G:'C',C:'G',U:'A'};
+function mrna(){const roh=$('seq').value.toUpperCase().replace(/[^ACGTU]/g,'');if(typ==='mrna')return roh.replace(/T/g,'U');if(typ==='cod')return roh.replace(/T/g,'U');return[...roh].map(b=>komp[b]).join('')}
+function uebersetze(){const m=mrna(),r=$('raster').value;let s=r==='auto'?m.indexOf('AUG'):+r;
+ $('umschrift').innerHTML=typ==='mrna'?'':`mRNA (${typ==='mat'?'komplementär zum Matrizenstrang, T → U':'wie der codogene Strang, nur T → U'}): <span style="font-family:var(--mono);color:var(--licht)">${m}</span>`;
+ if(s<0){$('ketten').innerHTML='';$('peptid').textContent='Kein Startcodon AUG gefunden – wähle ein festes Leseraster.';codons=[];return}
+ codons=[];let stopp=false;for(let i=s;i+3<=m.length;i+=3){const c=m.slice(i,i+3);codons.push({c,a:stopp?null:as(c),rest:stopp});if(as(c)==='*')stopp=true}
+ $('ketten').innerHTML=codons.map((o,i)=>`<button class="chip${o.a==='M'&&i===0&&r==='auto'?' start':''}${o.a==='*'?' stopp':''}${o.rest?' rest':''}" data-i="${i}" aria-pressed="${i===gewaehlt}" ${o.rest?'disabled':''}><span class="c">${o.c}</span><span class="a">${o.rest?'–':AS[o.a][0]}</span></button>`).join('');
+ const pep=codons.filter(o=>!o.rest&&o.a!=='*').map(o=>AS[o.a][0]);$('peptid').textContent=pep.length?'Peptid: '+pep.join(' – '):'';
+ if(gewaehlt>=codons.length)gewaehlt=-1;mutation()}
+document.querySelectorAll('[data-typ]').forEach(b=>b.onclick=()=>{typ=b.dataset.typ;document.querySelectorAll('[data-typ]').forEach(x=>x.setAttribute('aria-pressed',x===b));gewaehlt=-1;uebersetze()});
+$('seq').oninput=()=>{gewaehlt=-1;uebersetze()};$('raster').onchange=()=>{gewaehlt=-1;uebersetze()};
+$('ketten').onclick=ev=>{const b=ev.target.closest('.chip');if(!b||b.disabled)return;gewaehlt=+b.dataset.i;const c=codons[gewaehlt].c;pfad=[...c];asWahl=null;leuchte=[];anzeigen();schleife();uebersetze()};
+function mutation(){const M=$('mut');if(gewaehlt<0){M.hidden=true;return}M.hidden=false;const o=codons[gewaehlt];
+ M.innerHTML=`<h3>Mutation ausprobieren: ${o.c} (${AS[o.a][1]})</h3><div class="pos">${[0,1,2].map(p=>`<div><small>${p+1}. Base</small><div class="reihe">${['A','U','G','C'].map(b=>`<button class="mini" data-p="${p}" data-b="${b}" aria-pressed="${o.c[p]===b}">${b}</button>`).join('')}</div></div>`).join('')}</div><div class="zeile" style="justify-content:flex-start"><button class="knopf" id="loesch">Eine Base löschen (1. Base dieses Codons)</button></div><div class="urteil" id="urteil">Tausche eine Base aus.</div>`;
+ M.querySelectorAll('.mini').forEach(b=>b.onclick=()=>{const p=+b.dataset.p,neu=o.c.slice(0,p)+b.dataset.b+o.c.slice(p+1),a0=as(o.c),a1=as(neu);M.querySelectorAll(`.mini[data-p="${p}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const art=a0===a1?'<b>stumme Mutation</b>: gleiche Aminosäure, das Protein bleibt gleich.':a1==='*'?'<b>Nonsense-Mutation</b>: ein Stoppcodon entsteht – die Kette bricht hier ab.':a0==='*'?'<b>Stopp geht verloren</b>: die Kette läuft weiter.':'<b>Missense-Mutation</b>: eine andere Aminosäure wird eingebaut.';
+  $('urteil').innerHTML=`${o.c} → ${neu}: ${AS[a0][0]} → ${AS[a1][0]}. ${art}`;pfad=[...neu];asWahl=null;leuchte=[];anzeigen();schleife()});
+ $('loesch').onclick=()=>{const m=mrna(),r=$('raster').value,s=r==='auto'?m.indexOf('AUG'):+r,pos=s+gewaehlt*3,neu=m.slice(0,pos)+m.slice(pos+1);const alt=[],nn=[];for(let i=s;i+3<=m.length;i+=3){const a=as(m.slice(i,i+3));if(a==='*')break;alt.push(AS[a][0])}for(let i=s;i+3<=neu.length;i+=3){const a=as(neu.slice(i,i+3));if(a==='*'){nn.push('Stopp');break}nn.push(AS[a][0])}
+  $('urteil').innerHTML=`<b>Rasterschub</b>: Ab hier verschieben sich alle Dreiergruppen.<br>vorher: ${alt.join(' – ')}<br>nachher: ${nn.join(' – ')}`}}
+
+/* ---------- Üben ---------- */
+const zufall=n=>Math.floor(Math.random()*n);
+function neueAufgabe(art){ueb={art};$('rueck').textContent='';$('rueck').className='rueck';
+ if(art==='as'){let c;do c=codonAt(zufall(64));while(false);ueb.c=c;$('aufgabe').innerHTML=`Welche Aminosäure codiert <span style="font-family:var(--mono)">${c}</span>? Tippe außen in der Sonne.`}
+ else{const L='ACDEFGHIKLMNPQRSTVWY';ueb.a=L[zufall(20)];$('aufgabe').innerHTML=`Finde ein Codon für <b>${AS[ueb.a][1]}</b>. Tippe im äußeren Basenring.`}
+ pfad=[];asWahl=null;leuchte=[];anzeigen();male();document.querySelector('.sonne').scrollIntoView({behavior:still?'auto':'smooth',block:'center'})}
+function pruefe(ring){if(ueb.art==='as'&&ring===4){gesamt++;const ok=asWahl===as(ueb.c);if(ok)richtig++;$('rueck').className='rueck '+(ok?'ok':'nein');$('rueck').textContent=ok?`Richtig: ${ueb.c} = ${AS[as(ueb.c)][1]}.`:`Nicht ganz: ${ueb.c} = ${AS[as(ueb.c)][1]}. Lies innen ${ueb.c[0]}, dann ${ueb.c[1]}, dann ${ueb.c[2]}.`;leuchte=[ueb.c];asWahl=null;pfad=[...ueb.c]}
+ else if(ueb.art==='co'&&ring===3){gesamt++;const c=pfad.join(''),ok=as(c)===ueb.a;if(ok)richtig++;$('rueck').className='rueck '+(ok?'ok':'nein');$('rueck').textContent=ok?`Richtig: ${c} = ${AS[ueb.a][1]}. Alle Codons: ${synonyme(ueb.a).join(', ')}.`:`${c} ist ${AS[as(c)][1]}. ${AS[ueb.a][1]}: ${synonyme(ueb.a).join(', ')}.`;leuchte=synonyme(ueb.a)}
+ else return false;$('punkte').textContent=`${richtig} / ${gesamt}`;anzeigen();schleife();setTimeout(()=>neueAufgabe(ueb.art),2600);return true}
+document.querySelectorAll('[data-ueb]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-ueb]').forEach(x=>x.setAttribute('aria-pressed',x===b));neueAufgabe(b.dataset.ueb)});
+
+/* ---------- Stolpersteine ---------- */
+const S=(inner)=>`<svg class="bild" viewBox="0 0 320 120">${inner}</svg>`;
+const box=(x,y,t,f,w=26)=>`<rect x="${x-w/2}" y="${y-14}" width="${w}" height="28" rx="6" fill="${f}"/><text x="${x}" y="${y+4}" style="fill:#10170f">${t}</text>`;
+const reihe=(x,y,s,f)=>[...s].map((b,i)=>box(x+i*30,y,b,f?f:({A:'#e8a23c',U:'#7fbf4f',G:'#3fa7a0',C:'#c9785a',T:'#d9d2a0'})[b])).join('');
+const ST=[
+ ['Die Codesonne liest man mit der DNA-Sequenz.','<b>Mit der mRNA.</b> In der Sonne gibt es kein T, sondern U. Erst die DNA in mRNA umschreiben, dann ablesen.',S(`${reihe(40,34,'TAC')}<text x="160" y="38" class="s">Matrizenstrang</text>${reihe(40,86,'AUG')}<text x="160" y="90" class="s">mRNA → in die Sonne</text><path d="M70 50v18" stroke="#e9f7c8" stroke-width="2"/>`)],
+ ['Man liest die Sonne von außen nach innen.','<b>Von innen nach außen.</b> Die 1. Base (5′-Ende) steht innen, die 3. Base außen, ganz außen die Aminosäure.',S(`<circle cx="70" cy="60" r="12" fill="#2f5a3c"/><circle cx="70" cy="60" r="26" fill="none" stroke="#7fbf4f" stroke-width="8"/><circle cx="70" cy="60" r="42" fill="none" stroke="#3fa7a0" stroke-width="8"/><path d="M70 60 L108 30" stroke="#ffd75e" stroke-width="3"/><text x="210" y="44" class="s">1. Base innen</text><text x="210" y="64" class="s">2. Base Mitte</text><text x="210" y="84" class="s">3. Base außen</text>`)],
+ ['Das Anticodon der tRNA liest man in der Sonne ab.','<b>Das Codon der mRNA.</b> Das Anticodon ist komplementär. Wer UAC nachschlägt statt AUG, landet bei Tyrosin statt Methionin.',S(`${reihe(40,40,'AUG')}<text x="170" y="44" class="s">Codon (mRNA) ✓</text>${reihe(40,84,'UAC')}<text x="170" y="88" class="s">Anticodon (tRNA) ✗</text>`)],
+ ['Der Matrizenstrang hat dieselbe Sequenz wie die mRNA.','<b>Er ist komplementär.</b> Gleich wie die mRNA (nur T statt U) ist der codogene Strang, nicht der Matrizenstrang.',S(`${reihe(40,24,'ATG')}<text x="190" y="28" class="s">codogener Strang</text>${reihe(40,60,'TAC')}<text x="190" y="64" class="s">Matrizenstrang</text>${reihe(40,96,'AUG')}<text x="190" y="100" class="s">mRNA</text>`)],
+ ['Jede Aminosäure hat genau ein Codon.','<b>Meist mehrere.</b> Der Code ist redundant: Leucin hat sechs Codons, Methionin und Tryptophan nur eins. Oft unterscheidet sich nur die 3. Base.',S(`${['UUA','UUG','CUU','CUC','CUA','CUG'].map((c,i)=>`<text x="${40+(i%3)*60}" y="${40+Math.floor(i/3)*30}">${c}</text>`).join('')}<path d="M210 55h30" stroke="#e9f7c8" stroke-width="2"/><text x="280" y="59" style="font-size:16px">Leu</text>`)],
+ ['Ein Codon kann mal die eine, mal die andere Aminosäure bedeuten.','<b>Nein, der Code ist eindeutig.</b> Ein Codon steht immer für genau eine Aminosäure (oder Stopp) – nur umgekehrt gibt es mehrere Möglichkeiten.',S(`<text x="80" y="64" style="font-size:16px">GAA</text><path d="M120 60h60" stroke="#e9f7c8" stroke-width="2"/><text x="240" y="64" style="font-size:16px">Glu – immer</text>`)],
+ ['Stopp ist die letzte Aminosäure der Kette.','<b>Stopp ist keine Aminosäure.</b> Am Stoppcodon bindet keine tRNA; ein Freisetzungsfaktor löst die fertige Kette ab.',S(`${['Met','Ala','Phe'].map((a,i)=>`<circle cx="${50+i*50}" cy="60" r="20" fill="#59c3a3"/><text x="${50+i*50}" y="64" style="fill:#10170f">${a}</text>`).join('')}<rect x="186" y="44" width="70" height="32" rx="8" fill="none" stroke="#ff5a4f" stroke-width="2.5" stroke-dasharray="5 4"/><text x="221" y="64">Stopp</text><text x="290" y="64" class="s">leer</text>`)],
+ ['Bei der Translation werden die Aminosäuren hergestellt.','<b>Sie werden nur verknüpft.</b> Die Aminosäuren stammen aus der Nahrung oder dem Stoffwechsel; die tRNA bringt sie zum Ribosom.',S(`<text x="60" y="64" class="s">Nahrung</text><path d="M95 60h50" stroke="#e9f7c8" stroke-width="2"/><circle cx="175" cy="60" r="18" fill="#d9b45a"/><text x="175" y="64" style="fill:#10170f">Lys</text><path d="M200 60h40" stroke="#e9f7c8" stroke-width="2"/><text x="275" y="64" class="s">Ribosom</text>`)],
+ ['Jede Punktmutation verändert das Protein.','<b>Nicht immer.</b> Ändert sich nur die 3. Base, bleibt die Aminosäure oft gleich (stumme Mutation). Probier es im Übersetzer aus.',S(`<text x="70" y="50" style="font-size:16px">CUU</text><text x="70" y="80" class="s">Leu</text><path d="M110 60h80" stroke="#e9f7c8" stroke-width="2"/><text x="240" y="50" style="font-size:16px">CUC</text><text x="240" y="80" class="s">Leu – gleich</text>`)],
+ ['Fehlt eine Base, ändert sich nur eine Aminosäure.','<b>Alles danach verschiebt sich.</b> Ohne eine Base werden ab dieser Stelle alle Dreiergruppen anders gelesen (Rasterschub).',S(`<text x="160" y="44" style="font-size:15px;letter-spacing:2px">AUG GCU UUC GAA</text><text x="160" y="84" style="font-size:15px;letter-spacing:2px">AUG CUU UCG AA…</text><path d="M118 52v18" stroke="#ff5a4f" stroke-width="2"/>`)]];
+$('steine').innerHTML=ST.map(([q,a,b],i)=>`<div class="stein"><q>${q}</q><button class="knopf" aria-expanded="false" aria-controls="l${i}">Aufdecken</button><div class="loes" id="l${i}" hidden>${b}${a}</div></div>`).join('');
+$('steine').onclick=ev=>{const b=ev.target.closest('.knopf');if(!b)return;const l=$(b.getAttribute('aria-controls')),o=l.hidden;l.hidden=!o;b.setAttribute('aria-expanded',o);b.textContent=o?'Zudecken':'Aufdecken'};
+
+/* ---------- Start ---------- */
+legende();anzeigen();uebersetze();new ResizeObserver(groesse).observe(cv);document.fonts.ready.then(groesse);
+}
+</script>
+</body></html>

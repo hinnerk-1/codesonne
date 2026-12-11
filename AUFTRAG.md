@@ -40,10 +40,10 @@ Eine interaktive Lernseite **„Codesonne“** für den Biologieunterricht (Sek 
 ## Stand (11.12.2026)
 Fertig und online: Sonne (Canvas, Antippen innen → außen, Leseweg leuchtet, außen tippen = alle Codons der Aminosäure), Ablesefeld mit Eigenschaft/essenziell/Synonymen/Alltagsnotiz, Hervorheben (Eigenschaften, Start & Stopp, essenziell), Lernweg in 5 Schritten, Übersetzer (mRNA / Matrizenstrang / codierender Strang, Umschalten rechnet dieselbe mRNA um, Leseraster, Mutation: stumm/Missense/Nonsense/Rasterschub), Übungen in beide Richtungen mit Punkten, 10 Stolpersteine mit Erklärbild. Befunde aus BEFUNDE.md (Codex) am 11.12.2026 umgesetzt: nur das Zielfeld des gewählten Codons leuchtet, AUG = Methionin/Startsignal, Stopp-Texte, Einstieg, Stolpersteine einfacher (Beispiel → Erklärung → Fachbegriff), codierender statt codogener Strang.
 
+Ergänzt am 11.12.2026 (Claude): Stoppkarte als Ablauf (Perlen fädeln, Stopp bleibt leer, Kette löst sich; bei „Bewegung reduzieren“ mit Knopf „Weiter“). Zoom der Sonne (+/− unter der Sonne, zwei Finger, Strg/⌘ + Mausrad; Mausrad allein scrollt die Seite; Treffer auch gezoomt geprüft). Übungen: Aufgabe und Rückmeldung direkt unter der Sonne, Sperre gegen Doppelzählung, „Übung beenden“, kein Springen mehr bei jeder Runde, Stoppcodons als Frage „Wofür steht …?“. Übersetzer: „Keine Änderung“, „Stoppsignal bleibt“, „Start geht verloren“, Rasterschub mit Stopp bzw. „kein Stopp mehr“. Neu: Animation „Am Ribosom“ unter dem Übersetzer (mRNA, kleine/große Untereinheit mit E/P/A, tRNA mit Anticodon 3′→5′, wachsende Kette, Freisetzungsfaktor am Stopp), gekoppelt an Eingabe und Codon-Knöpfe, mit Abspielen/Pause, Schritt, Zeitleiste.
+
 Offen / Ideen:
-- Bildschirmfotos nach den letzten Rasteränderungen (Mutation, Eingabeknöpfe) am Handy prüfen.
-- Übungen und Rasterschub einmal vollständig durchspielen.
-- Sonne am Handy: Buchstaben im 3. Ring sind klein – Zoom (+/−, zwei Finger) wie beim Periodensystem erwägen.
-- Optional: tRNA/Ribosom-Animation zur Translation unter dem Übersetzer (nur wenn fachlich hilfreich).
+- Auf echtem iPhone/iPad: Zwei-Finger-Zoom und Verschieben der Sonne, Bildrate der Ribosom-Animation.
+- Wobble (Mehrdeutigkeit der 3. Anticodon-Base) ist bewusst weggelassen.
 
 Recherche-Ergebnisse in `RECHERCHE.md`. Zusammenhängende Projekte: `~/Projekte/Periodensystem` (Chemie), Prompts für weitere NW-Seiten im Repo `hinnerk-1/nw-lernseiten`.

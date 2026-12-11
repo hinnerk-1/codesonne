@@ -37,5 +37,13 @@ Eine interaktive Lernseite **„Codesonne“** für den Biologieunterricht (Sek 
 - Push: `git push` (gh-Helfer ist im Repo eingetragen). Commits deutsch, kurz, mit „Co-Authored-By“-Zeile des Assistenten.
 - Nach jedem Push: Bildschirmfotos (390, 1180×820) prüfen, dann melden, was geprüft wurde.
 
-## Stand
-Siehe `git log`. Recherche-Ergebnisse in `RECHERCHE.md`.
+## Stand (11.12.2026)
+Fertig und online: Sonne (Canvas, Antippen innen → außen, Leseweg leuchtet, außen tippen = alle Codons der Aminosäure), Ablesefeld mit Eigenschaft/essenziell/Synonymen/Alltagsnotiz, Hervorheben (Eigenschaften, Start & Stopp, essenziell), Lernweg in 5 Schritten, Übersetzer (mRNA / Matrizenstrang / codogener Strang, Leseraster, Mutation: stumm/Missense/Nonsense/Rasterschub), Übungen in beide Richtungen mit Punkten, 10 Stolpersteine mit Erklärbild.
+
+Offen / Ideen:
+- Bildschirmfotos nach den letzten Rasteränderungen (Mutation, Eingabeknöpfe) am Handy prüfen.
+- Übungen und Rasterschub einmal vollständig durchspielen.
+- Sonne am Handy: Buchstaben im 3. Ring sind klein – Zoom (+/−, zwei Finger) wie beim Periodensystem erwägen.
+- Optional: tRNA/Ribosom-Animation zur Translation unter dem Übersetzer (nur wenn fachlich hilfreich).
+
+Recherche-Ergebnisse in `RECHERCHE.md`. Zusammenhängende Projekte: `~/Projekte/Periodensystem` (Chemie), Prompts für weitere NW-Seiten im Repo `hinnerk-1/nw-lernseiten`.

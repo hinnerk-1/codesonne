@@ -15,7 +15,7 @@ Eine interaktive Lernseite **„Codesonne“** für den Biologieunterricht (Sek 
 2. **Stolpersteine** (typische Fehler beim Lernen, je mit Erklärbild, erst selbst entscheiden, dann aufdecken), z. B.: Codesonne gilt für mRNA, nicht DNA (U statt T); Leserichtung 5′→3′ und innen→außen; Matrizenstrang vs. codogener Strang; Codon ≠ Anticodon; Code ist redundant (mehrere Codons, eine Aminosäure), aber eindeutig; Stoppcodon codiert keine Aminosäure; Leseraster/Verschiebung; „ein Gen = ein Merkmal“ u. ä. Ergänzt um die Ergebnisse der Recherche (siehe RECHERCHE.md).
 3. **Lernhilfen**: kurze Schrittfolge zum Ablesen, Merksätze, kleine Übungen mit sofortiger Rückmeldung (Codon → Aminosäure, Sequenz → Peptid, Mutation einsetzen: stumm / Missense / Nonsense / Rasterschub).
 
-## Gestaltung (verbindlich)
+## Gestaltung (verbindlich – vollständige Fassung: `DESIGNREGELN.md` im Repo hinnerk-1/nw-lernseiten)
 - **Nicht** das Design des Periodensystems kopieren (kein Paradoxia-Stil, keine Fraunces/Inter-Kombination, kein Lavendel-Navy-Verlauf).
 - **Grünes Setting**, an der Grenze zum Fotorealismus, aber nicht ganz: weiche Licht- und Materialwirkung (z. B. Blattgrün, Licht durch Laub, feuchte, organische Oberflächen), Tiefenunschärfe, feine Körnung. **Einzelne Details leuchten** (gewählte Base, Leseweg, Start/Stopp) – sparsam.
 - **Mittel zum Zweck:** Die Inhalte stehen immer im Vordergrund. Jede Grafik muss einen für Laien erkennbaren fachlichen Bezug haben; keine Effekte als Selbstzweck.

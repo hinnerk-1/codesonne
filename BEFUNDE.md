@@ -1,6 +1,6 @@
 # Codesonne – Befunde aus der fachlichen und technischen Prüfung
 
-Geprüft am 11.12.2026 anhand der [veröffentlichten Fassung](https://github.com/hinnerk-1/codesonne/blob/b78cfab7262e8bc09cfa8e7360be03274c57f569/index.html). Die folgenden Änderungsvorschläge sind offen.
+Geprüft am 11.12.2026 anhand der [veröffentlichten Fassung](https://github.com/hinnerk-1/codesonne/blob/b78cfab7262e8bc09cfa8e7360be03274c57f569/index.html). **Stand 11.12.2026: alle fünf Befunde umgesetzt** (Claude). Die schrittweise Perlen-Animation zur Stoppkarte ist nicht gebaut; die Karte nutzt das Perlenbild im Text.
 
 ## 1. Beim Ablesen leuchten mehrere Zielfelder
 

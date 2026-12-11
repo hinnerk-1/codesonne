@@ -10,9 +10,9 @@ Eine interaktive Lernseite **„Codesonne“** für den Biologieunterricht (Sek 
    - Innen 5′-Base, dann 2. Base, dann 3. Base, außen die Aminosäure (Dreibuchstaben- und Einbuchstabencode, deutscher Name).
    - Standardcode (mRNA, Basen A, U, G, C). Startcodon AUG (Methionin), Stoppcodons UAA, UAG, UGA.
    - Antippen einer Base nach der anderen (innen → außen) zeigt den Leseweg; Ergebnis groß mit Erklärung.
-   - Eingabe/Übersetzer: mRNA-Sequenz eingeben (oder DNA-Matrizenstrang → mRNA umschreiben), Codon für Codon übersetzen, Leseweg in der Sonne animiert.
+   - Eingabe/Übersetzer: mRNA-Sequenz eingeben (oder DNA eingeben: Matrizenstrang = codogener Strang 3′→5′, codierender Strang 5′→3′; beide führen zur selben mRNA), Codon für Codon übersetzen, Leseweg in der Sonne animiert.
    - Hervorheben: Aminosäure-Gruppen (unpolar, polar, sauer, basisch), Start/Stopp, Synonyme Codons (Redundanz).
-2. **Stolpersteine** (typische Fehler beim Lernen, je mit Erklärbild, erst selbst entscheiden, dann aufdecken), z. B.: Codesonne gilt für mRNA, nicht DNA (U statt T); Leserichtung 5′→3′ und innen→außen; Matrizenstrang vs. codogener Strang; Codon ≠ Anticodon; Code ist redundant (mehrere Codons, eine Aminosäure), aber eindeutig; Stoppcodon codiert keine Aminosäure; Leseraster/Verschiebung; „ein Gen = ein Merkmal“ u. ä. Ergänzt um die Ergebnisse der Recherche (siehe RECHERCHE.md).
+2. **Stolpersteine** (typische Fehler beim Lernen, je mit Erklärbild, erst selbst entscheiden, dann aufdecken), z. B.: Codesonne gilt für mRNA, nicht DNA (U statt T); Leserichtung 5′→3′ und innen→außen; Matrizenstrang (= codogener Strang) vs. codierender Strang; Codon ≠ Anticodon; Code ist redundant (mehrere Codons, eine Aminosäure), aber eindeutig; Stoppcodon codiert keine Aminosäure; Leseraster/Verschiebung; „ein Gen = ein Merkmal“ u. ä. Ergänzt um die Ergebnisse der Recherche (siehe RECHERCHE.md).
 3. **Lernhilfen**: kurze Schrittfolge zum Ablesen, Merksätze, kleine Übungen mit sofortiger Rückmeldung (Codon → Aminosäure, Sequenz → Peptid, Mutation einsetzen: stumm / Missense / Nonsense / Rasterschub).
 
 ## Gestaltung (verbindlich – vollständige Fassung: `DESIGNREGELN.md` im Repo hinnerk-1/nw-lernseiten)
@@ -38,7 +38,7 @@ Eine interaktive Lernseite **„Codesonne“** für den Biologieunterricht (Sek 
 - Nach jedem Push: Bildschirmfotos (390, 1180×820) prüfen, dann melden, was geprüft wurde.
 
 ## Stand (11.12.2026)
-Fertig und online: Sonne (Canvas, Antippen innen → außen, Leseweg leuchtet, außen tippen = alle Codons der Aminosäure), Ablesefeld mit Eigenschaft/essenziell/Synonymen/Alltagsnotiz, Hervorheben (Eigenschaften, Start & Stopp, essenziell), Lernweg in 5 Schritten, Übersetzer (mRNA / Matrizenstrang / codogener Strang, Leseraster, Mutation: stumm/Missense/Nonsense/Rasterschub), Übungen in beide Richtungen mit Punkten, 10 Stolpersteine mit Erklärbild.
+Fertig und online: Sonne (Canvas, Antippen innen → außen, Leseweg leuchtet, außen tippen = alle Codons der Aminosäure), Ablesefeld mit Eigenschaft/essenziell/Synonymen/Alltagsnotiz, Hervorheben (Eigenschaften, Start & Stopp, essenziell), Lernweg in 5 Schritten, Übersetzer (mRNA / Matrizenstrang / codierender Strang, Umschalten rechnet dieselbe mRNA um, Leseraster, Mutation: stumm/Missense/Nonsense/Rasterschub), Übungen in beide Richtungen mit Punkten, 10 Stolpersteine mit Erklärbild. Befunde aus BEFUNDE.md (Codex) am 11.12.2026 umgesetzt: nur das Zielfeld des gewählten Codons leuchtet, AUG = Methionin/Startsignal, Stopp-Texte, Einstieg, Stolpersteine einfacher (Beispiel → Erklärung → Fachbegriff), codierender statt codogener Strang.
 
 Offen / Ideen:
 - Bildschirmfotos nach den letzten Rasteränderungen (Mutation, Eingabeknöpfe) am Handy prüfen.

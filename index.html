@@ -112,7 +112,7 @@ section.band{padding:48px 0}
 .bild text{font:600 12px 'IBM Plex Mono',monospace;fill:#eef6ea;text-anchor:middle}.bild .s{text-anchor:start;font:400 11.5px 'Atkinson Hyperlegible',sans-serif;fill:#b9cdb5}
 /* Zoom, Übungsleiste */
 .zoom{display:flex;gap:8px}.knopf.quad{width:44px;padding:0;font-size:22px;line-height:1}.knopf:disabled{opacity:.4;cursor:default}
-.knopf .kurz{display:none}#tour{display:grid;place-items:center}#tour .i-stop,#tour[aria-pressed=true] .i-play{display:none}#tour[aria-pressed=true] .i-stop{display:block}.mono{font-family:var(--mono)}
+.knopf .kurz{display:none}#tour{display:grid;place-items:center}#tour .i-stop,#tour[aria-pressed=true] .i-play{display:none}#tour[aria-pressed=true] .i-stop{display:block}.tourknoepfe{display:flex;justify-content:center;gap:8px;margin-top:16px}.mono{font-family:var(--mono)}
 .uebleiste{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px;border-radius:16px;background:rgba(10,30,20,.94);border:1px solid var(--blatt)}
 .uebleiste .aufgabe{font-size:20px}
 /* Stoppkarte als Ablauf */
@@ -176,7 +176,7 @@ footer{padding:32px 0 48px;color:var(--leise);font-size:14px;text-align:center}
   <div class="zeile">
    <label class="wahl"><span class="wl">Hervorheben</span> <select id="modus"><option value="eig">Eigenschaften</option><option value="ss">Start &amp; Stopp</option><option value="ess">essenziell</option><option value="aus">nichts</option></select></label>
    <button class="knopf" id="neu" aria-label="Zurücksetzen" title="Zurücksetzen"><span class="lang">Zurücksetzen</span><span class="kurz" aria-hidden="true">↺</span></button>
-   <button class="knopf quad" id="tour" aria-pressed="false" aria-label="Regeln der Sonne abspielen" title="Regeln der Sonne abspielen"><svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><svg class="i-stop" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg></button>
+   <button class="knopf quad" id="tour" aria-pressed="false" aria-label="Regeln der Sonne abspielen" title="Regeln der Sonne abspielen"><svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><svg class="i-stop" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 4.5v15l11-7.5z" fill="currentColor"/><rect x="17" y="4.5" width="2.5" height="15" rx="1" fill="currentColor"/></svg></button>
    <div class="zoom" role="group" aria-label="Zoom" title="Zoomen: Knöpfe, zwei Finger oder Strg/⌘ + Mausrad"><button class="knopf quad" id="zminus" aria-label="Verkleinern" disabled>−</button><button class="knopf quad" id="zplus" aria-label="Vergrößern">+</button></div>
   </div>
   <div class="legende" id="leg"></div>
@@ -367,11 +367,12 @@ function tourZeige(k){const S=TOUR[k],set=new Set();for(let i=0;i<64;i++)if(S.f(
  const ring={1:new Set(),2:new Set(),3:set};for(let r=1;r<=2;r++){const n=4**r,w=64/n;for(let x=0;x<n;x++){let alle=true;for(let j=0;j<w;j++)if(!set.has(x*w+j)){alle=false;break}if(alle)ring[r].add(x)}}
  tour={k,set,ring};pfad=[];asWahl=null;leuchte=[...set].map(codonAt);
  S.b.forEach((b,j)=>{const el=$('b'+j),v=B.includes(b);el.textContent=b;el.classList.toggle('voll',v);el.style.background=v?FARBE[b]:''});
- $('erg').innerHTML=`<div class="as">${S.t} <span style="font:600 14px var(--mono);color:var(--leise)">${k+1}/${TOUR.length}</span></div><div class="info">${S.i}</div>`;schleife()}
-function tourEnde(){if(!tour)return;clearTimeout(tourT);tour=null;leuchte=[];$('tour').setAttribute('aria-pressed','false');anzeigen();male()}
-function tourWeiter(){const k=tour?tour.k+1:0;clearTimeout(tourT);if(k>=TOUR.length){tourEnde();return}tourZeige(k);$('tour').setAttribute('aria-pressed','true');if(!still)tourT=setTimeout(tourWeiter,7000)}
-/* Abspielen/Stopp; bei „Bewegung reduzieren“ führt jeder Tipp einen Schritt weiter */
-$('tour').onclick=()=>{if(tour&&!still){tourEnde();return}if(ueb)$('uebende').click();tourWeiter()};
+ $('erg').innerHTML=`<div class="as">${S.t} <span style="font:600 14px var(--mono);color:var(--leise)">${k+1}/${TOUR.length}</span></div><div class="info">${S.i}</div><div class="tourknoepfe"><button type="button" class="knopf" id="tourweiter">${k+1<TOUR.length?'Weiter':'Fertig'}</button><button type="button" class="knopf" id="tourstopp">Beenden</button></div>`;
+ $('tourweiter').onclick=tourWeiter;$('tourstopp').onclick=tourEnde;schleife()}
+function tourEnde(){if(!tour)return;clearTimeout(tourT);tour=null;leuchte=[];$('tour').setAttribute('aria-pressed','false');$('tour').setAttribute('aria-label','Regeln der Sonne abspielen');anzeigen();male()}
+function tourWeiter(){const k=tour?tour.k+1:0;clearTimeout(tourT);if(k>=TOUR.length){tourEnde();return}tourZeige(k);$('tour').setAttribute('aria-pressed','true');$('tour').setAttribute('aria-label','Nächste Regel');$('tourweiter').focus({preventScroll:true})}
+/* Abspielen: jeder Tipp führt einen Schritt weiter, das Lesetempo bestimmen die Lernenden */
+$('tour').onclick=()=>{if(!tour&&ueb)$('uebende').click();tourWeiter()};
 cv.addEventListener('pointerdown',tourEnde);$('neu').addEventListener('click',tourEnde);$('ketten').addEventListener('click',tourEnde);
 document.querySelectorAll('[data-ueb]').forEach(b=>b.addEventListener('click',tourEnde));
 $('modus').onchange=e=>{modus=e.target.value;legende();male()};

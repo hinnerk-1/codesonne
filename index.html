@@ -336,12 +336,19 @@ function legende(){const L=modus==='eig'?[['unpolar','unpolar'],['polar','polar'
 /* ---------- Antippen ---------- */
 /* Zoom: Knöpfe, zwei Finger, Strg/⌘ + Mausrad. Das Mausrad allein scrollt die Seite. */
 function klemme(){Z=Math.min(4,Math.max(1,Z));TX=Math.min(0,Math.max(W-W*Z,TX));TY=Math.min(0,Math.max(W-W*Z,TY));cv.style.touchAction=Z>1.001?'none':'pan-y';cv.style.cursor=Z>1.001?'grab':'pointer';cv.style.borderRadius=Z>1.001?'24px':'';$('zminus').disabled=Z<=1.001;$('zplus').disabled=Z>=3.999}
-function zoomUm(f,px,py){const bx=(px-TX)/Z,by=(py-TY)/Z;Z*=f;Z=Math.min(4,Math.max(1,Z));TX=px-bx*Z;TY=py-by*Z;klemme();male()}
+let zt=null,zraf=0;
+function zstep(){if(!zt){zraf=0;return}Z+=(zt.Z-Z)*.2;TX+=(zt.x-TX)*.2;TY+=(zt.y-TY)*.2;
+ if(Math.abs(zt.Z-Z)<.002&&Math.abs(zt.x-TX)<.4&&Math.abs(zt.y-TY)<.4){Z=zt.Z;TX=zt.x;TY=zt.y;zt=null}
+ klemme();male();zraf=zt?requestAnimationFrame(zstep):0}
+function zfahre(Zn,x,y){Zn=Math.min(4,Math.max(1,Zn));const m=W-W*Zn;x=Math.min(0,Math.max(m,x));y=Math.min(0,Math.max(m,y));
+ if(still){zt=null;Z=Zn;TX=x;TY=y;klemme();male();return}zt={Z:Zn,x,y};if(!zraf)zraf=requestAnimationFrame(zstep)}
+function zoomUm(f,px,py){const b=zt||{Z,x:TX,y:TY},bx=(px-b.x)/b.Z,by=(py-b.y)/b.Z,Zn=Math.min(4,Math.max(1,b.Z*f));zfahre(Zn,px-bx*Zn,py-by*Zn)}
+function zoomRaus(){zfahre(1,0,0)}
 $('zplus').onclick=()=>zoomUm(1.5,W/2,W/2);$('zminus').onclick=()=>zoomUm(1/1.5,W/2,W/2);
 cv.addEventListener('wheel',ev=>{if(!ev.ctrlKey&&!ev.metaKey)return;ev.preventDefault();const r=cv.getBoundingClientRect();zoomUm(Math.exp(-ev.deltaY*.01),ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
 ['gesturestart','gesturechange'].forEach(n=>cv.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 const zg=new Map();let zwei=null,zug=null,gezogen=false;
-cv.addEventListener('pointerdown',ev=>{zg.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});const r=cv.getBoundingClientRect();
+cv.addEventListener('pointerdown',ev=>{zt=null;zg.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});const r=cv.getBoundingClientRect();
  if(zg.size===2){const[a,b]=[...zg.values()];zwei={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:Z,bx:((a.x+b.x)/2-r.left-TX)/Z,by:((a.y+b.y)/2-r.top-TY)/Z};gezogen=true;zug=null}
  else if(zg.size===1){zug={x:ev.clientX,y:ev.clientY,tx:TX,ty:TY};gezogen=false;if(Z>1.001&&cv.setPointerCapture)cv.setPointerCapture(ev.pointerId)}});
 cv.addEventListener('pointermove',ev=>{if(!zg.has(ev.pointerId))return;zg.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});const r=cv.getBoundingClientRect();
@@ -372,7 +379,7 @@ $('kas').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;waehle(4,
 function tastFokus(){const x=document.activeElement;if(!x||!x.closest)return null;
  if(x.closest('#kbasen')){const[n,i]=basisZiel(x.dataset.b),[a0,a1]=ang(i,4**n);return[RING[n],RING[n+1],a0,a1]}
  if(x.closest('#kas')){const[s,e]=LAUF[+x.dataset.j],[a0]=ang(s,64),[,a1]=ang(e-1,64);return[RING[4],RING[5],a0,a1]}return null}
-$('neu').onclick=()=>{pfad=[];asWahl=null;leuchte=[];anzeigen();male()};
+$('neu').onclick=()=>{zoomRaus();pfad=[];asWahl=null;leuchte=[];anzeigen();male()};
 
 /* ---------- Automodus: Regeln der Sonne (wie die Familien im Periodensystem) ---------- */
 const TOUR=[
@@ -384,14 +391,15 @@ let tour=null;
 const tourAlle=(s,e)=>{for(let i=s;i<e;i++)if(!tour.set.has(i))return false;return true};
 function tourZeige(k){const S=TOUR[k],set=new Set();for(let i=0;i<64;i++)if(S.f(i))set.add(i);
  const ring={1:new Set(),2:new Set(),3:set};for(let r=1;r<=2;r++){const n=4**r,w=64/n;for(let x=0;x<n;x++){let alle=true;for(let j=0;j<w;j++)if(!set.has(x*w+j)){alle=false;break}if(alle)ring[r].add(x)}}
- tour={k,set,ring};pfad=[];asWahl=null;leuchte=[...set].map(codonAt);
+ tour={k,set,ring};tourPlan();pfad=[];asWahl=null;leuchte=[...set].map(codonAt);
  S.b.forEach((b,j)=>{const el=$('b'+j),v=B.includes(b);el.textContent=b;el.classList.toggle('voll',v);el.style.background=v?FARBE[b]:''});
  $('erg').innerHTML=`<div class="as">${S.t} <span style="font:600 14px var(--mono);color:var(--leise)">${k+1}/${TOUR.length}</span></div><div class="info">${S.i}</div><div class="tourknoepfe"><button type="button" class="knopf" id="tourweiter">${k+1<TOUR.length?'Weiter':'Fertig'}</button><button type="button" class="knopf" id="tourstopp">Beenden</button></div>`;
  $('tourweiter').onclick=tourWeiter;$('tourstopp').onclick=tourEnde;schleife()}
-function tourEnde(){if(!tour)return;const warInErg=$('erg').contains(document.activeElement);tour=null;leuchte=[];const tb=$('tour');tb.setAttribute('aria-pressed','false');tb.setAttribute('aria-label','Regeln der Sonne abspielen');tb.title='Regeln der Sonne abspielen';anzeigen();male();if(warInErg)tb.focus({preventScroll:true})}
-function tourWeiter(){const k=tour?tour.k+1:0;if(k>=TOUR.length){tourEnde();return}tourZeige(k);const tb=$('tour');tb.setAttribute('aria-pressed','true');tb.setAttribute('aria-label','Nächste Regel');tb.title='Nächste Regel';$('tourweiter').focus({preventScroll:true})}
-/* Abspielen: jeder Tipp führt einen Schritt weiter, das Lesetempo bestimmen die Lernenden */
-$('tour').onclick=()=>{if(!tour&&ueb)$('uebende').click();tourWeiter()};
+let tt=0;const tourPlan=()=>{clearTimeout(tt);if(!still)tt=setTimeout(()=>{if(tour)tourWeiter(true)},4000)};
+function tourEnde(){clearTimeout(tt);if(!tour)return;const warInErg=$('erg').contains(document.activeElement);tour=null;leuchte=[];const tb=$('tour');tb.setAttribute('aria-pressed','false');tb.setAttribute('aria-label','Regeln der Sonne abspielen');tb.title='Regeln der Sonne abspielen';anzeigen();male();if(warInErg)tb.focus({preventScroll:true})}
+function tourWeiter(auto){const k=tour?tour.k+1:0;if(k>=TOUR.length){tourEnde();return}tourZeige(k);const tb=$('tour');tb.setAttribute('aria-pressed','true');tb.setAttribute('aria-label','Nächste Regel');tb.title='Anhalten';tb.setAttribute('aria-label','Anhalten');if(!auto)$('tourweiter').focus({preventScroll:true})}
+/* Abspielen (bei reduzierter Bewegung nur per „Weiter“): alle 4 Sekunden die nächste Regel; erneuter Tipp hält an, „Weiter“ springt sofort */
+$('tour').onclick=()=>{if(tour){tourEnde();return}if(ueb)$('uebende').click();tourWeiter()};
 cv.addEventListener('pointerdown',tourEnde);$('neu').addEventListener('click',tourEnde);$('ketten').addEventListener('click',tourEnde);
 document.querySelectorAll('[data-ueb]').forEach(b=>b.addEventListener('click',tourEnde));
 $('modus').onchange=e=>{modus=e.target.value;legende();male()};

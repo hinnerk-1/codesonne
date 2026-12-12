@@ -165,6 +165,18 @@ footer{padding:32px 0 48px;color:var(--leise);font-size:14px;text-align:center}
  .tbuehne{height:clamp(250px,72vw,300px)}.tstand{display:none}
 }
 @media(prefers-reduced-motion:reduce){.licht::before{animation:none}.stoppanim *{transition:none!important}}
+/* Strangansicht, Leseweg-Nummern, Hinweiszeile */
+.strang{display:grid;gap:4px;margin:8px 0 12px;padding:12px 16px;border-radius:12px;background:rgba(5,18,12,.7);border:1px solid var(--linie);font:500 15px var(--mono)}
+.strang:empty{display:none}
+.strang .sz{display:grid;grid-template-columns:168px minmax(0,1fr);gap:12px;align-items:center}
+.strang .lb{font:500 13px var(--sans);color:var(--leise);white-space:nowrap}.strang .lb b{color:var(--text)}
+.strang .ein .lb::after{content:' · Eingabe';color:var(--licht)}
+.strang .sq{overflow-x:auto;white-space:nowrap;letter-spacing:.16em;padding:2px 0}
+.strang .sq span{color:var(--k)}.strang .sq .st{background:rgba(255,215,94,.24);border-radius:3px}.strang .sq .t{text-decoration:underline dotted;text-underline-offset:3px}
+@media(max-width:600px){.strang .sz{grid-template-columns:1fr;gap:0}.strang .lb{white-space:normal}.strang .sz+.sz{margin-top:4px}}
+.strang .fuss{margin:0;font:400 13px var(--sans);color:var(--leise)}
+.base{position:relative}.base[data-n]::after{content:attr(data-n);position:absolute;top:-8px;right:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);background:var(--licht);color:#10170f}
+.ergebnis .hint{display:block;margin-top:4px;font-size:14px;color:var(--leise)}
 </style></head><body>
 <div class="licht" aria-hidden="true"></div>
 
@@ -220,6 +232,7 @@ footer{padding:32px 0 48px;color:var(--leise);font-size:14px;text-align:center}
   </div>
   <textarea id="seq" spellcheck="false" aria-label="Sequenz">GCAUGGCUUUCGAAUGGAAAUAGCC</textarea>
   <p class="hinweis" id="umschrift"></p>
+  <div class="strang" id="strang" role="group" aria-label="DNA-Stränge und mRNA untereinander"></div>
   <div class="zeile" style="justify-content:flex-start">
    <label class="wahl">Leseraster <select id="raster"><option value="auto">ab erstem AUG</option><option value="0">ab Base 1</option><option value="1">ab Base 2</option><option value="2">ab Base 3</option></select></label>
    <p class="hinweis" id="rhinweis" hidden>Festes Leseraster = rechnerischer Vergleich. In der Zelle beginnt das Lesen am Startcodon AUG.</p>
@@ -246,8 +259,8 @@ footer{padding:32px 0 48px;color:var(--leise);font-size:14px;text-align:center}
 </section>
 
 <section class="band wrap" aria-labelledby="h-st">
- <h2 id="h-st">Stolpersteine: Stimmt das?</h2>
- <p class="sub">Diese Sätze hört man oft – sie stimmen aber nicht oder nur halb. Erst selbst entscheiden, dann aufdecken.</p>
+ <h2 id="h-st">Stimmt das? Prüfe es im Modell</h2>
+ <p class="sub">Diese Sätze hört man oft – sie stimmen aber nicht oder nur halb. Erst selbst entscheiden, dann zeigt dir die Sonne, der Übersetzer oder das Ribosom die Antwort.</p>
  <div class="steine" id="steine"></div>
 </section>
 </main>
@@ -312,7 +325,8 @@ function male(){if(!W)return;ctx.setTransform(DP,0,0,DP,0,0);ctx.clearRect(0,0,W
  const gl=ctx.createLinearGradient(cx-R,cx-R,cx+R*.2,cx+R*.2);gl.addColorStop(0,'rgba(255,255,240,.20)');gl.addColorStop(.45,'rgba(255,255,240,.04)');gl.addColorStop(1,'rgba(255,255,240,0)');ctx.beginPath();ctx.arc(cx,cx,R,0,7);ctx.fillStyle=gl;ctx.fill();
  ctx.beginPath();ctx.arc(cx,cx,R*.995,Math.PI*1.05,Math.PI*1.55);ctx.strokeStyle='rgba(255,255,240,.35)';ctx.lineWidth=Math.max(1.5,R*.006);ctx.stroke();
  /* Leseweg leuchtet */
- if(pfad.length){ctx.save();ctx.globalCompositeOperation='lighter';const p=still?1:.75+.25*Math.sin(t*3);for(let k=0;k<pfad.length;k++){const idx=idxPfad(k),n=4**(k+1),[a0,a1]=ang(idx,n);sektor(RING[k+1],RING[k+2],a0,a1);ctx.shadowColor='#f4ffcf';ctx.shadowBlur=R*.06*p;ctx.strokeStyle=`rgba(244,255,207,${.9*p})`;ctx.lineWidth=Math.max(2,R*.008);ctx.stroke()}ctx.restore()}
+ if(pfad.length){ctx.save();ctx.globalCompositeOperation='lighter';const p=still?1:.75+.25*Math.sin(t*3);for(let k=0;k<pfad.length;k++){const idx=idxPfad(k),n=4**(k+1),[a0,a1]=ang(idx,n);sektor(RING[k+1],RING[k+2],a0,a1);ctx.shadowColor='#f4ffcf';ctx.shadowBlur=R*.06*p;ctx.strokeStyle=`rgba(244,255,207,${.9*p})`;ctx.lineWidth=Math.max(2,R*.008);ctx.stroke()}ctx.restore();
+  for(let k=0;k<pfad.length;k++){const[a0,a1]=ang(idxPfad(k),4**(k+1)),am=(a0+a1)/2,rr=(RING[k+1]+RING[k+2])/2+(RING[k+2]-RING[k+1])*.3,x=cx+Math.cos(am)*rr*R,y=cx+Math.sin(am)*rr*R,q=Math.max(7,R*.021);ctx.beginPath();ctx.arc(x,y,q,0,7);ctx.fillStyle='#e9f7c8';ctx.fill();ctx.fillStyle='#10170f';ctx.font=`700 ${q*1.25}px "IBM Plex Mono",monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(k+1,x,y+.5)}}
  const kf=tastFokus();if(kf){const[r0,r1,a0,a1]=kf;ctx.save();sektor(r0,r1,a0,a1);ctx.setLineDash([R*.02,R*.012]);ctx.strokeStyle=css('start');ctx.lineWidth=Math.max(3,R*.01);ctx.stroke();ctx.restore()}
  for(const c of leuchte){ctx.save();ctx.globalCompositeOperation='lighter';const i=B.indexOf(c[0])*16+B.indexOf(c[1])*4+B.indexOf(c[2]),[a0,a1]=ang(i,64);sektor(RING[3],RING[4],a0,a1);ctx.shadowColor='#f4ffcf';ctx.shadowBlur=R*.05;ctx.strokeStyle='rgba(244,255,207,.95)';ctx.lineWidth=Math.max(2,R*.007);ctx.stroke();ctx.restore()}
 }
@@ -323,13 +337,13 @@ function schleife(){male();if(!still&&(pfad.length||leuchte.length))requestAnima
 
 const verdeckt=()=>!!(ueb&&!ueb.fertig&&ueb.art==='as');
 /* ---------- Ablesefeld ---------- */
-function anzeigen(){tastenLabels();for(let k=0;k<3;k++){const el=$('b'+k),b=pfad[k];el.textContent=b||'?';el.classList.toggle('voll',!!b);el.style.background=b?FARBE[b]:''}
+function anzeigen(){tastenLabels();for(let k=0;k<3;k++){const el=$('b'+k),b=pfad[k];el.textContent=b||'?';el.classList.toggle('voll',!!b);if(b)el.dataset.n=k+1;else delete el.dataset.n;el.style.background=b?FARBE[b]:''}
  const E=$('erg');
  if(verdeckt()&&pfad.length===3){E.innerHTML=`<div class="as">Codon <span class="mono">${pfad.join('')}</span> gewählt</div><div class="info">Tippe jetzt außen auf die passende Aminosäure oder Stopp.</div>`;return}
  let a=null;if(pfad.length===3)a=as(pfad.join(''));else if(asWahl)a=asWahl;
  if(!a){E.innerHTML=pfad.length?`<div class="as">Weiter: ${['erste','zweite','dritte'][pfad.length]} Base</div><div class="info">${pfad.length===1?'Mittlerer Ring – nur in deinem Viertel.':'Äußerer Basenring – nur in deinem Achtel.'}</div>`:`<div class="as">Tippe innen eine Base an</div><div class="info">Erste Base innen, zweite im mittleren Ring, dritte im äußeren Basenring.</div>`;return}
  const[k3,n,kl]=AS[a],syn=synonyme(a);
- E.innerHTML=`<div class="as">${a==='*'?'Stopp':n+' <span style="font:600 16px var(--mono);color:var(--leise)">('+k3+' · '+a+')</span>'}</div><div class="info"><span class="tag" style="--k:var(--${kl})"><i></i>${KL[kl]}</span>${ESS.includes(a)?'<span class="tag" style="--k:#d9b45a"><i></i>essenziell</span>':''}${syn.length>1?syn.length+' Codons: '+syn.join(', '):'nur 1 Codon: '+syn[0]}${NOTIZ[a]?'<br>'+NOTIZ[a]:''}</div>`}
+ E.innerHTML=`<div class="as">${a==='*'?'Stopp':n+' <span style="font:600 16px var(--mono);color:var(--leise)">('+k3+' · '+a+')</span>'}</div><div class="info"><span class="tag" style="--k:var(--${kl})"><i></i>${KL[kl]}</span>${ESS.includes(a)?'<span class="tag" style="--k:#d9b45a"><i></i>essenziell</span>':''}${syn.length>1?syn.length+' Codons: '+syn.join(', '):'nur 1 Codon: '+syn[0]}${NOTIZ[a]?'<br>'+NOTIZ[a]:''}${pfad.length===3?'<span class="hint">Das Codon '+pfad.join('')+' bedeutet immer '+(a==='*'?'Stopp':n)+'. '+(a==='*'?'Dazu passt keine tRNA.':'Die tRNA trägt das Anticodon 3′-'+[...pfad].map(x=>({A:'U',U:'A',G:'C',C:'G'})[x]).join('')+'-5′ – das liest man in der Sonne nicht ab.')+'</span>':''}</div>`}
 function legende(){const L=modus==='eig'?[['unpolar','unpolar'],['polar','polar'],['sauer','sauer'],['basisch','basisch'],['stopp','Stopp']]:modus==='ss'?[['start','AUG: Methionin, am Anfang Startsignal'],['stopp','Stopp']]:modus==='ess'?[['#d9b45a','essenziell (über die Nahrung)']]:[];
  $('leg').innerHTML=[['a','A'],['u','U'],['g','G'],['c','C']].map(([k,n])=>`<span style="--k:var(--${k})"><i></i>${n}</span>`).join('')+L.map(([k,n])=>`<span style="--k:${k[0]==='#'?k:'var(--'+k+')'}"><i></i>${n}</span>`).join('')}
 
@@ -415,12 +429,16 @@ function mrna(){const r=roh();if(typ==='mrna')return r;if(typ==='cod')return r.r
 const startVon=(m,r)=>r==='auto'?m.indexOf('AUG'):+r;
 /* Kette ab Start bis Stopp (für den Vergleich vorher/nachher) */
 function kette(m,s){const L=[];for(let i=s;i+3<=m.length;i+=3){const a=as(m.slice(i,i+3));if(a==='*'){L.push('Stopp');return L}L.push(AS[a][0])}L.push('… kein Stopp bis zum Ende');return L}
+const KOMP={A:'U',U:'A',G:'C',C:'G'},T2={A:'T',U:'A',G:'C',C:'G'};
+function strang(m,st){const run=(t,f)=>[...t].map((b,i)=>`<span style="--k:${FARBE[b==='T'?'U':b]}" class="${(st>=0&&i>=st&&i<st+3)?'st ':''}${b==='T'?'t':''}">${b}</span>`).join('');
+ const rows=[['cod','codierender Strang','5′','3′',m.replace(/U/g,'T')],['mat','Matrizenstrang','3′','5′',[...m].map(b=>T2[b]).join('')],['mrna','mRNA','5′','3′',m]];
+ $('strang').innerHTML=rows.map(([k,n,a,z,q])=>`<div class="sz${k===typ?' ein':''}"><span class="lb"><b>${n}</b> ${a}→${z}</span><span class="sq">${run(q)}</span></div>`).join('')+`<p class="fuss">Die mRNA ist das Gegenstück zum Matrizenstrang und gleicht dem codierenden Strang, nur mit U statt T.${st>=0?' Gelb: das erste Codon.':''}</p>`}
 function uebersetze(){const r=$('raster').value,F=unklar(),warChip=$('ketten').contains(document.activeElement);$('rhinweis').hidden=r==='auto';
- if(F.length){gewaehlt=-1;codons=[];$('mut').hidden=true;$('ketten').innerHTML='';$('umschrift').textContent=typ==='mrna'?'Eingabe von 5′ nach 3′.':typ==='mat'?'Matrizenstrang (auch codogener Strang) von 3′ nach 5′ eingeben.':'Codierender Strang von 5′ nach 3′ eingeben.';
+ if(F.length){gewaehlt=-1;codons=[];$('mut').hidden=true;$('ketten').innerHTML='';$('strang').innerHTML='';$('umschrift').textContent=typ==='mrna'?'Eingabe von 5′ nach 3′.':typ==='mat'?'Matrizenstrang (auch codogener Strang) von 3′ nach 5′ eingeben.':'Codierender Strang von 5′ nach 3′ eingeben.';
   const tu=typ==='mrna'&&F.some(([z])=>z==='T')?' In mRNA gibt es U statt T.':typ!=='mrna'&&F.some(([z])=>z==='U')?' In DNA gibt es T statt U.':'';
   $('peptid').textContent=`Unklares Zeichen: ${F.slice(0,3).map(([z,i])=>`„${z}“ an Stelle ${i}`).join(', ')}${F.length>3?` und ${F.length-3} weitere`:''}.${tu} Erlaubt sind nur ${typ==='mrna'?'A, U, G und C':'A, T, G und C'}. Bitte korrigieren – sonst verschiebt sich das Leseraster.`;transNeu('',-1,'Korrigiere oben zuerst die unklaren Zeichen.');return}
  const m=mrna();let s=startVon(m,r);
- $('umschrift').innerHTML=typ==='mrna'?'Eingabe von 5′ nach 3′.':`${typ==='mat'?'Matrizenstrang (auch codogener Strang) von 3′ nach 5′ eingeben. Die mRNA ist komplementär dazu':'Codierender Strang von 5′ nach 3′ eingeben. Die mRNA hat dieselbe Abfolge, nur U statt T'}.<br>mRNA 5′→3′: <span style="font-family:var(--mono);color:var(--licht)">${m}</span>`;
+ $('umschrift').innerHTML=typ==='mrna'?'Eingabe von 5′ nach 3′.':`${typ==='mat'?'Matrizenstrang (auch codogener Strang) von 3′ nach 5′ eingeben. Die mRNA ist komplementär dazu':'Codierender Strang von 5′ nach 3′ eingeben. Die mRNA hat dieselbe Abfolge, nur U statt T'}.`;strang(m,s);
  if(s<0){gewaehlt=-1;$('mut').hidden=true;$('ketten').innerHTML='';$('peptid').textContent='Kein Start im gewählten Modell: Die Sequenz enthält kein AUG. Zum rechnerischen Vergleich kannst du ein festes Leseraster wählen.';codons=[];transNeu(m,-1);return}
  codons=[];let stopp=false;for(let i=s;i+3<=m.length;i+=3){const c=m.slice(i,i+3);codons.push({c,a:stopp?null:as(c),rest:stopp});if(as(c)==='*')stopp=true}
  if(gewaehlt>=codons.length||(gewaehlt>=0&&codons[gewaehlt].rest))gewaehlt=-1;
@@ -524,7 +542,7 @@ function tmale(){if(!TW)return;tc.setTransform(TD,0,0,TD,0,0);tc.clearRect(0,0,T
 function tBeschr(k){const o=tdat.cod[k],n=AS[o.a][1],a=anti(o.c);
  if(o.a==='*')return k===0?`${o.c}: Stoppcodon gleich am Anfang – es entsteht keine Kette.`:`${o.c} ist ein Stoppsignal. Dazu passt keine tRNA. Ein Eiweiß setzt sich in die Lücke und löst die fertige Kette ab. Es heißt Freisetzungsfaktor. Dann zerfällt das Ribosom in seine zwei Teile.`;
  if(k===0)return o.c==='AUG'?`Start: Das Ribosom setzt sich auf das erste AUG. Eine tRNA mit den Gegenbasen 3′ ${a} 5′ passt genau und bringt Methionin.`:`Rechnerischer Vergleich: Im festen Leseraster beginnt das Lesen hier, nicht am Startcodon. Eine tRNA mit den Gegenbasen 3′ ${a} 5′ bringt ${n}.`;
- return k===1?`Codon ${o.c}: Eine tRNA mit den Gegenbasen 3′ ${a} 5′ passt genau und bringt ${n}. Die Kette hängt sich an ${n}, dann rückt das Ribosom ein Codon weiter. Die Gegenbasen der tRNA heißen Anticodon.`:`Codon ${o.c}: Die tRNA mit dem Anticodon 3′ ${a} 5′ bringt ${n}. Die Kette wird um eine Aminosäure länger.`}
+ return k===1?`Codon ${o.c}: Eine tRNA mit den Gegenbasen 3′ ${a} 5′ passt genau und bringt ${n}. ${n} hängt schon an der tRNA: Sie wird nur an die Kette gefügt, nicht hergestellt. Die Gegenbasen der tRNA heißen Anticodon.`:`Codon ${o.c}: Die tRNA mit dem Anticodon 3′ ${a} 5′ bringt ${n}. Die Kette wird um eine Aminosäure länger.`}
 function tzeichne(){tmale();const N=tN(),{k,f}=tLage();$('tzeit').value=N?Math.round(tp/N*1000):0;$('tzeit').disabled=!N;['tplay','tvor','tzur'].forEach(i=>$(i).disabled=!N);
  if(!N){$('tstand').textContent='';$('tcap').textContent='';tText='';return}
  $('tstand').textContent=`Schritt ${k+1} / ${N}`;const cod=tdat.cod,fertig=cod.slice(0,k+(f>=.55?1:0)).filter(o=>o.a!=='*').map(o=>AS[o.a][0]),t=tBeschr(k)+'|'+fertig.join('–');
@@ -543,28 +561,34 @@ $('tzeit').oninput=e=>{tgehe(+e.target.value/1000*tN())};
 new ResizeObserver(tgroesse).observe(tcv);
 
 /* ---------- Stolpersteine ---------- */
-const S=(inner)=>`<svg class="bild" viewBox="0 0 320 120">${inner}</svg>`;
-const box=(x,y,t,f,w=26)=>`<rect x="${x-w/2}" y="${y-14}" width="${w}" height="28" rx="6" fill="${f}"/><text x="${x}" y="${y+4}" style="fill:#10170f">${t}</text>`;
-const reihe=(x,y,s,f)=>[...s].map((b,i)=>box(x+i*30,y,b,f?f:({A:'#e8a23c',U:'#7fbf4f',G:'#3fa7a0',C:'#c9785a',T:'#d9d2a0'})[b])).join('');
-const STOPPB=`<svg class="bild stoppanim" viewBox="0 0 320 132"><path d="M28 56H300" stroke="#b9cdb5" stroke-width="2" stroke-dasharray="2 5"/><g class="kette">${['Met','Ala','Phe'].map((a,i)=>`<g class="perle" data-i="${i+1}"><circle cx="${52+i*58}" cy="56" r="20" fill="#59c3a3"/><text x="${52+i*58}" y="60" style="fill:#10170f">${a}</text></g>`).join('')}</g><g class="stoppfeld" data-i="4"><rect x="214" y="40" width="72" height="32" rx="8" fill="none" stroke="#ff5a4f" stroke-width="2.5" stroke-dasharray="5 4"/><text x="250" y="60">Stopp</text></g>${['AUG','GCU','UUC','UAA'].map((c,i)=>`<text class="cod" data-i="${i+1}" x="${i<3?52+i*58:250}" y="100" style="fill:#b9cdb5">${c}</text>`).join('')}<text class="fertig s" x="28" y="124">fertige Kette: Met – Ala – Phe</text></svg><p class="schritt" aria-live="polite"></p><button class="knopf weiter" hidden>Weiter</button>`;
-const SCHR=['Hier wird gleich aufgefädelt …','Met wird aufgefädelt – Codon AUG.','Ala kommt dazu – Codon GCU.','Phe kommt dazu – Codon UUC.','UAA ist das Stoppsignal. Hier gibt es keine Perle.','Die fertige Kette löst sich ab: drei Aminosäuren, kein „Stopp“ darin.'];
-function stoppSchritt(l,k){const svg=l.querySelector('.stoppanim');svg.querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('an',+e.dataset.i<=k));svg.querySelector('.kette').classList.toggle('los',k>=5);svg.querySelector('.fertig').classList.toggle('an',k>=5);l.querySelector('.schritt').textContent=SCHR[k]}
-function stoppStart(l){const svg=l.querySelector('.stoppanim');if(!svg)return;const btn=l.querySelector('.weiter');clearInterval(l._t);let k=still?1:0;stoppSchritt(l,k);
- if(still){btn.hidden=false;btn.textContent='Weiter';btn.onclick=()=>{k=k>=5?1:k+1;stoppSchritt(l,k);btn.textContent=k>=5?'Nochmal':'Weiter'};return}
- btn.hidden=true;l._t=setInterval(()=>{k++;stoppSchritt(l,k);if(k>=5){clearInterval(l._t);btn.hidden=false;btn.textContent='Nochmal';btn.onclick=()=>stoppStart(l)}},1100)}
-const ST=[
- ['Die Codesonne liest man mit der DNA-Sequenz.','<b>Mit der mRNA.</b> Schau in die Sonne: Dort gibt es kein T, nur U. Schreib die DNA also erst in mRNA um und lies dann ab.',S(`${reihe(40,34,'TAC')}<text x="128" y="38" class="s">Matrizenstrang</text>${reihe(40,86,'AUG')}<text x="128" y="90" class="s">mRNA → in die Sonne</text><path d="M70 50v18" stroke="#e9f7c8" stroke-width="2"/>`)],
- ['Man liest die Sonne von außen nach innen.','<b>Von innen nach außen.</b> Die erste Base steht innen, die zweite in der Mitte, die dritte außen. Ganz außen findest du das Ergebnis. Die erste Base ist die am 5′-Ende.',S(`<circle cx="70" cy="60" r="12" fill="#2f5a3c"/><circle cx="70" cy="60" r="26" fill="none" stroke="#7fbf4f" stroke-width="8"/><circle cx="70" cy="60" r="42" fill="none" stroke="#3fa7a0" stroke-width="8"/><path d="M70 60 L108 30" stroke="#ffd75e" stroke-width="3"/><text x="140" y="44" class="s">1. Base innen</text><text x="140" y="64" class="s">2. Base Mitte</text><text x="140" y="84" class="s">3. Base außen</text>`)],
- ['Das Anticodon der tRNA liest man in der Sonne ab.','<b>Man liest das Codon der mRNA ab.</b> Die tRNA trägt die passenden Gegenbasen: Zu 5′-AUG-3′ in der mRNA gehört 3′-UAC-5′ an der tRNA. Wer UAC in der Sonne sucht, landet bei Tyrosin statt Methionin. Die Gegenbasen heißen Anticodon.',S(`<text x="16" y="44">5′</text>${reihe(40,40,'AUG')}<text x="124" y="44">3′</text><text x="144" y="44" class="s">Codon (mRNA) ✓</text><text x="16" y="88">3′</text>${reihe(40,84,'UAC')}<text x="124" y="88">5′</text><text x="144" y="88" class="s">Anticodon (tRNA) ✗</text>`)],
- ['Der Matrizenstrang hat dieselbe Sequenz wie die mRNA.','<b>Er ist das Gegenstück.</b> Zu jeder Base im Matrizenstrang passt eine andere Base in der mRNA: zu T gehört A, zu A gehört U. Dieselbe Abfolge wie die mRNA hat der andere DNA-Strang, nur mit T statt U. Er heißt codierender Strang. Matrizenstrang und codogener Strang sind zwei Namen für denselben Strang.',S(`${reihe(40,24,'ATG')}<text x="128" y="28" class="s">codierender Strang 5′→3′</text>${reihe(40,60,'TAC')}<text x="128" y="64" class="s">Matrizenstrang 3′→5′</text>${reihe(40,96,'AUG')}<text x="128" y="100" class="s">mRNA 5′→3′</text>`)],
- ['Jede Aminosäure hat genau ein Codon.','<b>Meist mehrere.</b> Probiere CUU und CUC aus: Beide stehen für Leucin. Leucin hat sogar sechs Codons, Methionin und Tryptophan nur eins. Oft unterscheidet sich nur die dritte Base. Fachleute sagen: Der Code ist redundant.',S(`${['UUA','UUG','CUU','CUC','CUA','CUG'].map((c,i)=>`<text x="${40+(i%3)*60}" y="${40+Math.floor(i/3)*30}">${c}</text>`).join('')}<path d="M210 55h30" stroke="#e9f7c8" stroke-width="2"/><text x="280" y="59" style="font-size:16px">Leu</text>`)],
- ['Ein Codon kann mal die eine, mal die andere Aminosäure bedeuten.','<b>Nein.</b> Im hier verwendeten Standardcode steht GAA immer für Glutaminsäure, an jeder Stelle der mRNA. Ein Codon hat dort genau eine Bedeutung: eine Aminosäure oder Stopp. Nur umgekehrt gibt es mehrere Codons für eine Aminosäure. Der Code ist eindeutig. Mitochondrien und wenige Lebewesen nutzen leicht abgewandelte Codes.',S(`<text x="80" y="64" style="font-size:16px">GAA</text><path d="M116 60h56" stroke="#e9f7c8" stroke-width="2"/><text x="240" y="64" style="font-size:15px">Glu – immer*</text><text x="160" y="104" class="s" style="text-anchor:middle">* im Standardcode</text>`)],
- ['Stopp ist die letzte Aminosäure der Kette.','<b>Stopp ist keine Aminosäure.</b> Stell dir vor, du fädelst Perlen auf eine Schnur. Jede Perle ist eine Aminosäure. Beim Stoppsignal hörst du auf. Die letzte Perle hast du schon vorher aufgefädelt. In der Zelle hilft am Stoppsignal ein Eiweiß, die fertige Kette abzulösen (Freisetzungsfaktor).',STOPPB],
- ['Bei der Translation werden die Aminosäuren hergestellt.','<b>Sie werden nur verknüpft.</b> Die Aminosäuren gibt es schon. Sie stammen aus der Nahrung oder der Körper baut sie selbst. Die tRNA bringt sie zum Ribosom, dort werden sie aneinandergehängt.',S(`<text x="30" y="64" class="s">Nahrung</text><path d="M95 60h50" stroke="#e9f7c8" stroke-width="2"/><circle cx="175" cy="60" r="18" fill="#d9b45a"/><text x="175" y="64" style="fill:#10170f">Lys</text><path d="M200 60h40" stroke="#e9f7c8" stroke-width="2"/><text x="248" y="64" class="s">Ribosom</text>`)],
- ['Jede Punktmutation verändert das Protein.','<b>Nicht immer.</b> Aus CUU wird CUC: Es bleibt Leucin. Ein Buchstabe hat sich geändert, die Aminosäure bleibt gleich. Das heißt stumme Mutation. Probier es im Übersetzer aus.',S(`<text x="70" y="50" style="font-size:16px">CUU</text><text x="58" y="80" class="s">Leu</text><path d="M110 60h80" stroke="#e9f7c8" stroke-width="2"/><text x="240" y="50" style="font-size:16px">CUC</text><text x="218" y="80" class="s">Leu – gleich</text>`)],
- ['Fehlt eine Base, ändert sich nur eine Aminosäure.','<b>Alles danach verschiebt sich.</b> Fehlt ein Buchstabe, rutschen ab dieser Stelle alle Dreiergruppen weiter. Dann stimmt fast keine Aminosäure mehr. Das heißt Rasterschub.',S(`<text x="160" y="44" style="font-size:15px;letter-spacing:2px">AUG GCU UUC GAA</text><text x="160" y="84" style="font-size:15px;letter-spacing:2px">AUG CUU UCG AA…</text><path d="M118 52v18" stroke="#ff5a4f" stroke-width="2"/>`)]];
-$('steine').innerHTML=ST.map(([q,a,b],i)=>`<div class="stein"><q>${q}</q><button class="knopf" aria-expanded="false" aria-controls="l${i}">Aufdecken</button><div class="loes" id="l${i}" hidden>${b}${a}</div></div>`).join('');
-$('steine').onclick=ev=>{const b=ev.target.closest('.knopf[aria-controls]');if(!b)return;const l=$(b.getAttribute('aria-controls')),o=l.hidden;l.hidden=!o;b.setAttribute('aria-expanded',o);b.textContent=o?'Zudecken':'Aufdecken';if(o)stoppStart(l);else clearInterval(l._t)};
+const DEF='GCAUGGCUUUCGAAUGGAAAUAGCC';
+const ziel=(el,block='start')=>el.scrollIntoView({behavior:still?'auto':'smooth',block});
+function laden(t,chip){if(ueb)$('uebende').click();tourEnde();typ='mrna';document.querySelectorAll('[data-typ]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.typ==='mrna'));$('seq').value=DEF;$('raster').value='auto';gewaehlt=-1;uebersetze();
+ if(t!=='mrna')document.querySelector(`[data-typ="${t}"]`).click();if(chip!=null)$('ketten').querySelector(`[data-i="${chip}"]`)?.click()}
+const sonneZeigen=(ring,i)=>{if(ueb)$('uebende').click();tourEnde();waehle(ring,i);male();ziel(document.querySelector('.buehne'))};
+const SZEN=[
+ ()=>{laden('cod');ziel($('h-ue'))},
+ ()=>sonneZeigen(3,codonIdx('GAA')),
+ ()=>sonneZeigen(3,codonIdx('GAA')),
+ ()=>{laden('mat');ziel($('h-ue'))},
+ ()=>sonneZeigen(4,LAUF.find(l=>l[2]==='L')[0]),
+ ()=>sonneZeigen(3,codonIdx('GAA')),
+ ()=>{laden('mrna',6);ziel($('trans'))},
+ ()=>{laden('mrna',2);ziel($('trans'))},
+ ()=>{laden('mrna',1);document.querySelector('.mini[data-p="2"][data-b="C"]').click();ziel($('mut'),'center')},
+ ()=>{laden('mrna',1);$('loesch').click();ziel($('mut'),'center')}];
+const ST=[['Die Codesonne liest man mit der DNA-Sequenz.','<b>Mit der mRNA.</b> Schau in die Sonne: Dort gibt es kein T, nur U. Schreib die DNA also erst in mRNA um und lies dann ab.'],
+ ['Man liest die Sonne von außen nach innen.','<b>Von innen nach außen.</b> Die erste Base steht innen, die zweite in der Mitte, die dritte außen. Ganz außen findest du das Ergebnis. Die erste Base ist die am 5′-Ende.'],
+ ['Das Anticodon der tRNA liest man in der Sonne ab.','<b>Man liest das Codon der mRNA ab.</b> Die tRNA trägt die passenden Gegenbasen: Zu 5′-AUG-3′ in der mRNA gehört 3′-UAC-5′ an der tRNA. Wer UAC in der Sonne sucht, landet bei Tyrosin statt Methionin. Die Gegenbasen heißen Anticodon.'],
+ ['Der Matrizenstrang hat dieselbe Sequenz wie die mRNA.','<b>Er ist das Gegenstück.</b> Zu jeder Base im Matrizenstrang passt eine andere Base in der mRNA: zu T gehört A, zu A gehört U. Dieselbe Abfolge wie die mRNA hat der andere DNA-Strang, nur mit T statt U. Er heißt codierender Strang. Matrizenstrang und codogener Strang sind zwei Namen für denselben Strang.'],
+ ['Jede Aminosäure hat genau ein Codon.','<b>Meist mehrere.</b> Probiere CUU und CUC aus: Beide stehen für Leucin. Leucin hat sogar sechs Codons, Methionin und Tryptophan nur eins. Oft unterscheidet sich nur die dritte Base. Fachleute sagen: Der Code ist redundant.'],
+ ['Ein Codon kann mal die eine, mal die andere Aminosäure bedeuten.','<b>Nein.</b> Im hier verwendeten Standardcode steht GAA immer für Glutaminsäure, an jeder Stelle der mRNA. Ein Codon hat dort genau eine Bedeutung: eine Aminosäure oder Stopp. Nur umgekehrt gibt es mehrere Codons für eine Aminosäure. Der Code ist eindeutig. Mitochondrien und wenige Lebewesen nutzen leicht abgewandelte Codes.'],
+ ['Stopp ist die letzte Aminosäure der Kette.','<b>Stopp ist keine Aminosäure.</b> Stell dir vor, du fädelst Perlen auf eine Schnur. Jede Perle ist eine Aminosäure. Beim Stoppsignal hörst du auf. Die letzte Perle hast du schon vorher aufgefädelt. In der Zelle hilft am Stoppsignal ein Eiweiß, die fertige Kette abzulösen (Freisetzungsfaktor).'],
+ ['Bei der Translation werden die Aminosäuren hergestellt.','<b>Sie werden nur verknüpft.</b> Die Aminosäuren gibt es schon. Sie stammen aus der Nahrung oder der Körper baut sie selbst. Die tRNA bringt sie zum Ribosom, dort werden sie aneinandergehängt.'],
+ ['Jede Punktmutation verändert das Protein.','<b>Nicht immer.</b> Aus CUU wird CUC: Es bleibt Leucin. Ein Buchstabe hat sich geändert, die Aminosäure bleibt gleich. Das heißt stumme Mutation. Probier es im Übersetzer aus.'],
+ ['Fehlt eine Base, ändert sich nur eine Aminosäure.','<b>Alles danach verschiebt sich.</b> Fehlt ein Buchstabe, rutschen ab dieser Stelle alle Dreiergruppen weiter. Dann stimmt fast keine Aminosäure mehr. Das heißt Rasterschub.']];
+$('steine').innerHTML=ST.map(([q,a],i)=>`<div class="stein"><q>${q}</q><button class="knopf" data-i="${i}">Im Modell prüfen</button><p class="loes" id="l${i}" hidden>${a}</p></div>`).join('');
+$('steine').onclick=ev=>{const b=ev.target.closest('.knopf[data-i]');if(!b)return;const i=+b.dataset.i;$('l'+i).hidden=false;SZEN[i]()};
 
 /* ---------- Start ---------- */
 legende();anzeigen();uebersetze();klemme();document.fonts.ready.then(tgroesse);new ResizeObserver(groesse).observe(cv);document.fonts.ready.then(groesse);

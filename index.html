@@ -111,7 +111,7 @@ section.band{padding:48px 0}
 .bild text{font:600 12px 'IBM Plex Mono',monospace;fill:#eef6ea;text-anchor:middle}.bild .s{text-anchor:start;font:400 11.5px 'Atkinson Hyperlegible',sans-serif;fill:#b9cdb5}
 /* Zoom, Übungsleiste */
 .zoom{display:flex;gap:8px}.knopf.quad{width:44px;padding:0;font-size:22px;line-height:1}.knopf:disabled{opacity:.4;cursor:default}
-.knopf .kurz{display:none}.mono{font-family:var(--mono)}
+.knopf .kurz{display:none}#tour{display:grid;place-items:center}#tour .i-stop,#tour[aria-pressed=true] .i-play{display:none}#tour[aria-pressed=true] .i-stop{display:block}.mono{font-family:var(--mono)}
 .uebleiste{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px;border-radius:16px;background:rgba(10,30,20,.94);border:1px solid var(--blatt)}
 .uebleiste .aufgabe{font-size:20px}
 /* Stoppkarte als Ablauf */
@@ -143,7 +143,7 @@ footer{padding:32px 0 48px;color:var(--leise);font-size:14px;text-align:center}
  .schritte{grid-template-columns:1fr}
  .uebung{grid-template-columns:1fr}
  .flaeche{padding:16px}
- .buehne .zeile{display:grid;grid-template-columns:minmax(0,1fr) 44px auto;width:100%}
+ .buehne .zeile{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px auto;width:100%}.buehne .wahl select{padding:0 32px 0 12px;background-position:right 8px center}
  .buehne .wahl{display:block}.buehne .wahl .wl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.buehne .wahl select{width:100%}
  #neu{width:44px;padding:0}#neu .lang{display:none}#neu .kurz{display:inline;font-size:20px}
  .uebleiste{grid-template-columns:1fr}.uebleiste .zeile{justify-content:space-between}
@@ -174,6 +174,7 @@ footer{padding:32px 0 48px;color:var(--leise);font-size:14px;text-align:center}
   <div class="zeile">
    <label class="wahl"><span class="wl">Hervorheben</span> <select id="modus"><option value="eig">Eigenschaften</option><option value="ss">Start &amp; Stopp</option><option value="ess">essenziell</option><option value="aus">nichts</option></select></label>
    <button class="knopf" id="neu" aria-label="Zurücksetzen" title="Zurücksetzen"><span class="lang">Zurücksetzen</span><span class="kurz" aria-hidden="true">↺</span></button>
+   <button class="knopf quad" id="tour" aria-pressed="false" aria-label="Regeln der Sonne abspielen" title="Regeln der Sonne abspielen"><svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><svg class="i-stop" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg></button>
    <div class="zoom" role="group" aria-label="Zoom" title="Zoomen: Knöpfe, zwei Finger oder Strg/⌘ + Mausrad"><button class="knopf quad" id="zminus" aria-label="Verkleinern" disabled>−</button><button class="knopf quad" id="zplus" aria-label="Vergrößern">+</button></div>
   </div>
   <div class="legende" id="leg"></div>
@@ -277,11 +278,11 @@ function male(){if(!W)return;ctx.setTransform(DP,0,0,DP,0,0);ctx.clearRect(0,0,W
  ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=R*.08;ctx.shadowOffsetY=R*.03;ctx.beginPath();ctx.arc(cx,cx,R,0,7);ctx.fillStyle='#0d2418';ctx.fill();ctx.restore();
  const fs=Math.max(9,R*.034),fsB=Math.max(10,R*.05);
  /* Ringe der Basen */
- for(let ring=1;ring<=3;ring++){const n=4**ring;for(let i=0;i<n;i++){const b=B[i%4],[a0,a1]=ang(i,n),an=istAn(ring,i);glas(RING[ring],RING[ring+1],a0,a1,an?mischen(FARBE[b],'#ffffff',.18):mischen(FARBE[b],'#0b1f15',pfad.length||asWahl?.42:.12),an);
+ for(let ring=1;ring<=3;ring++){const n=4**ring;for(let i=0;i<n;i++){const b=B[i%4],[a0,a1]=ang(i,n),an=istAn(ring,i);glas(RING[ring],RING[ring+1],a0,a1,an?mischen(FARBE[b],'#ffffff',.18):mischen(FARBE[b],'#0b1f15',pfad.length||asWahl||tour?.42:.12),an);
   text(b,(RING[ring]+RING[ring+1])/2,(a0+a1)/2,`600 ${ring===3?fs:fsB}px "IBM Plex Mono",monospace`,an?'#10170f':'rgba(16,23,15,.88)',false)}}
  /* Aminosäuren */
- for(const[s,e,a]of LAUF){const[a0]=ang(s,64),[,a1]=ang(e-1,64),drin=c=>{const i=codonIdx(c);return i>=s&&i<e},an=asWahl===a||(pfad.length===3&&drin(pfad.join('')))||(leuchte.length===1&&drin(leuchte[0])),f=asFarbe(a);
-  glas(RING[4],RING[5],a0,a1,an?mischen(f,'#ffffff',.25):mischen(f,'#0b1f15',(pfad.length||asWahl)?.35:.08),an);
+ for(const[s,e,a]of LAUF){const[a0]=ang(s,64),[,a1]=ang(e-1,64),drin=c=>{const i=codonIdx(c);return i>=s&&i<e},an=asWahl===a||(pfad.length===3&&drin(pfad.join('')))||(leuchte.length===1&&drin(leuchte[0]))||(!!tour&&tourAlle(s,e)),f=asFarbe(a);
+  glas(RING[4],RING[5],a0,a1,an?mischen(f,'#ffffff',.25):mischen(f,'#0b1f15',(pfad.length||asWahl||tour)?.35:.08),an);
   const mid=(a0+a1)/2,span=(a1-a0)*R*.83;text(AS[a][0],.83,mid,`600 ${Math.min(fs*1.15,span*.55)}px "IBM Plex Mono",monospace`,'rgba(12,20,14,.9)',true)}
  /* Fasen: helle Lichtkante innen, dunkle Fuge außen */
  for(let k=1;k<=5;k++){ctx.beginPath();ctx.arc(cx,cx,RING[k]*R-1,0,7);ctx.strokeStyle='rgba(4,14,8,.65)';ctx.lineWidth=Math.max(1.5,R*.006);ctx.stroke();if(k<5){ctx.beginPath();ctx.arc(cx,cx,RING[k]*R+1.5,Math.PI*.95,Math.PI*1.75);ctx.strokeStyle='rgba(255,255,235,.22)';ctx.lineWidth=Math.max(1,R*.004);ctx.stroke()}}
@@ -297,7 +298,7 @@ function male(){if(!W)return;ctx.setTransform(DP,0,0,DP,0,0);ctx.clearRect(0,0,W
  for(const c of leuchte){ctx.save();ctx.globalCompositeOperation='lighter';const i=B.indexOf(c[0])*16+B.indexOf(c[1])*4+B.indexOf(c[2]),[a0,a1]=ang(i,64);sektor(RING[3],RING[4],a0,a1);ctx.shadowColor='#f4ffcf';ctx.shadowBlur=R*.05;ctx.strokeStyle='rgba(244,255,207,.95)';ctx.lineWidth=Math.max(2,R*.007);ctx.stroke();ctx.restore()}
 }
 function idxPfad(k){let i=0;for(let j=0;j<=k;j++)i=i*4+B.indexOf(pfad[j]);return i}
-function istAn(ring,i){if(pfad.length>=ring&&idxPfad(ring-1)===i)return true;if(ring===3&&leuchte.some(c=>codonIdx(c)===i))return true;if(ring===3&&asWahl&&CODE[i]===asWahl)return true;return false}
+function istAn(ring,i){if(tour)return tour.ring[ring].has(i);if(pfad.length>=ring&&idxPfad(ring-1)===i)return true;if(ring===3&&leuchte.some(c=>codonIdx(c)===i))return true;if(ring===3&&asWahl&&CODE[i]===asWahl)return true;return false}
 const codonIdx=c=>B.indexOf(c[0])*16+B.indexOf(c[1])*4+B.indexOf(c[2]);
 function schleife(){male();if(!still&&(pfad.length||leuchte.length))requestAnimationFrame(schleife)}
 
@@ -333,6 +334,26 @@ cv.addEventListener('click',ev=>{if(gezogen){gezogen=false;return}const r=cv.get
  else{const i=Math.floor(f*64);asWahl=CODE[i];pfad=[]}
  if(ueb){if(ueb.fertig)return;if(pruefe(ring))return}anzeigen();schleife()});
 $('neu').onclick=()=>{pfad=[];asWahl=null;leuchte=[];anzeigen();male()};
+
+/* ---------- Automodus: Regeln der Sonne (wie die Familien im Periodensystem) ---------- */
+const TOUR=[
+ {b:['·','U','·'],t:'U in der Mitte: unpolar',i:'Alle Codons mit U als zweiter Base stehen für unpolare Aminosäuren: Phe, Leu, Ile, Met und Val. Solche Aminosäuren liegen oft im Inneren eines Proteins.',f:i=>((i>>2)&3)===0},
+ {b:['·','A','·'],t:'A in der Mitte: polar oder geladen',i:'Mit A als zweiter Base entstehen polare oder geladene Aminosäuren: Tyr, His, Gln, Asn, Lys, Asp und Glu. Dazu kommen zwei der drei Stoppsignale.',f:i=>((i>>2)&3)===2},
+ {b:['G','C','?'],t:'Die dritte Base ist oft egal',i:'GCU, GCC, GCA und GCG stehen alle für Alanin. In den hellen Blöcken entscheiden nur die ersten beiden Basen. Ändert sich nur die dritte, bleibt die Aminosäure gleich: Die Mutation ist stumm.',f:i=>{const k=i&~3;return[0,1,2,3].every(j=>CODE[k+j]===CODE[k])}},
+ {b:['A','U','G'],t:'Ein Start, drei Stopps',i:'AUG steht für Methionin und kann das Startsignal sein. UAA, UAG und UGA beenden die Kette. Der Code ist so gebaut, dass viele kleine Fehler wenig verändern.',f:i=>CODE[i]==='*'||codonAt(i)==='AUG'}];
+let tour=null,tourT=0;
+const tourAlle=(s,e)=>{for(let i=s;i<e;i++)if(!tour.set.has(i))return false;return true};
+function tourZeige(k){const S=TOUR[k],set=new Set();for(let i=0;i<64;i++)if(S.f(i))set.add(i);
+ const ring={1:new Set(),2:new Set(),3:set};for(let r=1;r<=2;r++){const n=4**r,w=64/n;for(let x=0;x<n;x++){let alle=true;for(let j=0;j<w;j++)if(!set.has(x*w+j)){alle=false;break}if(alle)ring[r].add(x)}}
+ tour={k,set,ring};pfad=[];asWahl=null;leuchte=[...set].map(codonAt);
+ S.b.forEach((b,j)=>{const el=$('b'+j),v=B.includes(b);el.textContent=b;el.classList.toggle('voll',v);el.style.background=v?FARBE[b]:''});
+ $('erg').innerHTML=`<div class="as">${S.t} <span style="font:600 14px var(--mono);color:var(--leise)">${k+1}/${TOUR.length}</span></div><div class="info">${S.i}</div>`;schleife()}
+function tourEnde(){if(!tour)return;clearTimeout(tourT);tour=null;leuchte=[];$('tour').setAttribute('aria-pressed','false');anzeigen();male()}
+function tourWeiter(){const k=tour?tour.k+1:0;clearTimeout(tourT);if(k>=TOUR.length){tourEnde();return}tourZeige(k);$('tour').setAttribute('aria-pressed','true');if(!still)tourT=setTimeout(tourWeiter,7000)}
+/* Abspielen/Stopp; bei „Bewegung reduzieren“ führt jeder Tipp einen Schritt weiter */
+$('tour').onclick=()=>{if(tour&&!still){tourEnde();return}if(ueb)$('uebende').click();tourWeiter()};
+cv.addEventListener('pointerdown',tourEnde);$('neu').addEventListener('click',tourEnde);$('ketten').addEventListener('click',tourEnde);
+document.querySelectorAll('[data-ueb]').forEach(b=>b.addEventListener('click',tourEnde));
 $('modus').onchange=e=>{modus=e.target.value;legende();male()};
 
 /* ---------- Übersetzer ---------- */

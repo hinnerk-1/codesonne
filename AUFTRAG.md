@@ -47,3 +47,4 @@ Offen / Ideen:
 - Wobble (Mehrdeutigkeit der 3. Anticodon-Base) ist bewusst weggelassen.
 
 Recherche-Ergebnisse in `RECHERCHE.md`. Zusammenhängende Projekte: `~/Projekte/Periodensystem` (Chemie), Prompts für weitere NW-Seiten im Repo `hinnerk-1/nw-lernseiten`.
+- 12.12.2026: Automodus (Abspielknopf neben Zurücksetzen): 4 Schritte zu den Regeln der Sonne – U in der Mitte = unpolar, A in der Mitte = polar/geladen + 2 Stopps, dritte Base oft egal (stumme Mutation), ein Start/drei Stopps. 7 s je Schritt, bei „Bewegung reduzieren“ Tipp für Tipp; Antippen der Sonne, Übung oder Übersetzer beendet ihn.

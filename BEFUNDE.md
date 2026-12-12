@@ -61,3 +61,16 @@ Erst eine Beobachtung oder ein Beispiel zeigen, dann in kurzen Sätzen erklären
 | mRNA | 5′–AUG–3′ |
 
 **Prüfkriterium.** Bei den angegebenen Richtungen müssen beide DNA-Eingaben zur selben mRNA führen. Die erwartete Richtung direkt an der Eingabe nennen. [Thieme – Transkription](https://www.thieme.de/de/transkription-11151.htm) · [Universität Mainz – Transkription und Genanordnung](https://molgen.biologie.uni-mainz.de/Downloads/PDFs/Grundpraktikum/Genexpression-EU-201819.pdf#page=13)
+
+## Prüfbericht 12.12.2026 – umgesetzt
+
+Umgesetzt von Claude auf dem Branch `claude/pruefbericht` (noch nicht in `main`).
+
+- **P1 Löschen der ersten Base.** Nach jeder Löschung und jedem Basentausch sucht die Seite den Start neu, wenn „ab erstem AUG“ gewählt ist. Fehlt danach ein AUG, erscheint „Kein Start im gewählten Modell“. Liegt das erste AUG jetzt woanders, nennt die Seite die neue Stelle und die neue Kette. Ein festes Leseraster ist als „rechnerischer Vergleich“ gekennzeichnet: Das steht unter der Auswahl, im Mutationsurteil und in der Ribosom-Beschriftung. Im Lernweg heißt es jetzt „In diesem Modell beginnt das Lesen am ersten AUG“.
+- **P1 Markierung und Ergebnis.** Es wird immer genau eine Base gegenüber dem Ausgangscodon getauscht. Die Markierung der anderen Positionen springt dabei auf das Ausgangscodon zurück. So zeigen Markierung, Sonne und Urteil dasselbe Codon. Beim Löschen springt die Markierung ebenfalls zurück.
+- **P1 Unklare Zeichen.** Unklare Zeichen werden nicht mehr still entfernt. Die Seite meldet sie mit ihrer Stelle, zum Beispiel „„N“ an Stelle 6“, und blendet Codons, Peptid, Mutationsfeld und Ribosom aus. Leerzeichen, Striche und die Angaben 5′/3′ gelten nur als Trennung. Gibt es kein AUG, verschwindet auch das alte Mutationsfeld.
+- **P2 Pause und Lesezeit.** „Pause“ hält die Ribosom-Animation an der aktuellen Stelle an. Die Rückmeldung in der Übung bleibt stehen, bis man auf „Weiter“ tippt. Wer per Tastatur antwortet, landet mit dem Fokus direkt auf „Weiter“. Die Basen und Aminosäuren der Sonne lassen sich jetzt auch per Tastatur wählen: zwei Werkzeugleisten (Basen, Aminosäuren), Tabulator, Pfeiltasten, Pos1/Ende, Eingabe/Leertaste und sinnvolle aria-labels. Der Fokus erscheint als gestrichelter gelber Rahmen in der Sonne. Die Beschriftungen verraten keine Übungslösungen.
+- **Fachlich.** Bei GAA gilt die Aussage jetzt nur für den Standardcode: „Im hier verwendeten Standardcode …“, im Bild „Glu – immer*“ mit der Fußnote „* im Standardcode“, dazu der Hinweis auf abweichende Codes in Mitochondrien. Die Anticodon-Karte zeigt beide Richtungen: 5′-AUG-3′ und 3′-UAC-5′.
+- **Didaktik.** Im Automodus hat die Regel „dritte Base oft egal“ jetzt ein Gegenbeispiel: UAU (Tyr) wird mit UAA zum Stopp.
+- **Nebenbei behoben.** Am Handy (390 px) war „Übung beenden“ in der Übungsleiste auf 44 px gequetscht. Die Raster-Regel der Steuerzeile griff dort mit.
+- **Geprüft.** Mit Playwright und Chrome ohne Fenster, bei 1180×820 und 390×844. Durchgespielt wurden alle Fälle aus dem Bericht und die Bedienung per Tastatur. Die Konsole blieb ohne Fehler, die Seite ohne waagerechte Überbreite. Zusätzlich wurden Bildschirmfotos angesehen.
